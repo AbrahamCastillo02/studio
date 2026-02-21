@@ -11,7 +11,7 @@ import { createFamily } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 
 const familySchema = z.object({
-  name: z.string().min(3, { message: "Family name must be at least 3 characters." }),
+  name: z.string().min(3, { message: "El nombre de la familia debe tener al menos 3 caracteres." }),
 });
 
 type FamilyFormData = z.infer<typeof familySchema>;
@@ -33,7 +33,7 @@ export default function CreateFamilyForm() {
         startTransition(async () => {
             const result = await createFamily(formData);
             if (result.success) {
-                toast({ title: "Family Created", description: `The ${data.name} family has been added.` });
+                toast({ title: "Familia Creada", description: `La familia ${data.name} ha sido añadida.` });
                 form.reset();
             } else {
                 toast({ variant: 'destructive', title: "Error", description: result.message });
@@ -49,16 +49,16 @@ export default function CreateFamilyForm() {
                     name="name"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Family Name</FormLabel>
+                            <FormLabel>Nombre de la Familia</FormLabel>
                             <FormControl>
-                                <Input placeholder="e.g., The Smith Family" {...field} />
+                                <Input placeholder="p. ej., La Familia Pérez" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
                     )}
                 />
                 <Button type="submit" disabled={isPending} className="w-full">
-                    {isPending ? 'Creating...' : 'Create Family'}
+                    {isPending ? 'Creando...' : 'Crear Familia'}
                 </Button>
             </form>
         </Form>

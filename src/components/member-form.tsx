@@ -7,6 +7,7 @@ import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -21,11 +22,11 @@ import { cn } from '@/lib/utils';
 import type { Member, Family } from '@/lib/definitions';
 
 const formSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters.'),
-  email: z.string().email('Please enter a valid email.'),
-  phone: z.string().min(5, 'Please enter a valid phone number.'),
-  address: z.string().min(5, 'Please enter a valid address.'),
-  joinDate: z.date({ required_error: 'A join date is required.' }),
+  name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres.'),
+  email: z.string().email('Por favor, introduce un email válido.'),
+  phone: z.string().min(5, 'Por favor, introduce un número de teléfono válido.'),
+  address: z.string().min(5, 'Por favor, introduce una dirección válida.'),
+  joinDate: z.date({ required_error: 'La fecha de ingreso es obligatoria.' }),
   familyId: z.string().optional(),
 });
 
@@ -72,14 +73,14 @@ export default function MemberForm({ member, families }: MemberFormProps) {
 
       if (result.success) {
         toast({
-          title: member ? 'Profile Updated' : 'Member Created',
+          title: member ? 'Perfil Actualizado' : 'Miembro Creado',
           description: result.message,
         });
         router.push('/');
       } else {
         toast({
           variant: 'destructive',
-          title: 'An error occurred',
+          title: 'Ocurrió un error',
           description: result.message,
         });
       }
@@ -91,8 +92,8 @@ export default function MemberForm({ member, families }: MemberFormProps) {
       <form onSubmit={form.handleSubmit(onSubmit)}>
         <Card>
             <CardHeader>
-                <CardTitle>Member Information</CardTitle>
-                <CardDescription>Enter the personal and contact details for the member.</CardDescription>
+                <CardTitle>Información del Miembro</CardTitle>
+                <CardDescription>Introduce los datos personales y de contacto del miembro.</CardDescription>
             </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -101,9 +102,9 @@ export default function MemberForm({ member, families }: MemberFormProps) {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel>Nombre Completo</FormLabel>
                     <FormControl>
-                      <Input placeholder="John Doe" {...field} />
+                      <Input placeholder="Juan Pérez" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -114,9 +115,9 @@ export default function MemberForm({ member, families }: MemberFormProps) {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email Address</FormLabel>
+                    <FormLabel>Dirección de Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="john.doe@example.com" {...field} />
+                      <Input placeholder="juan.perez@ejemplo.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -129,7 +130,7 @@ export default function MemberForm({ member, families }: MemberFormProps) {
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Phone Number</FormLabel>
+                    <FormLabel>Número de Teléfono</FormLabel>
                     <FormControl>
                       <Input placeholder="555-123-4567" {...field} />
                     </FormControl>
@@ -142,9 +143,9 @@ export default function MemberForm({ member, families }: MemberFormProps) {
                 name="address"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Address</FormLabel>
+                    <FormLabel>Dirección</FormLabel>
                     <FormControl>
-                      <Input placeholder="123 Main St, Anytown, USA" {...field} />
+                      <Input placeholder="Calle Principal 123, Cualquierpueblo, USA" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -157,7 +158,7 @@ export default function MemberForm({ member, families }: MemberFormProps) {
                 name="joinDate"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Join Date</FormLabel>
+                    <FormLabel>Fecha de Ingreso</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -165,13 +166,14 @@ export default function MemberForm({ member, families }: MemberFormProps) {
                             variant={'outline'}
                             className={cn('pl-3 text-left font-normal', !field.value && 'text-muted-foreground')}
                           >
-                            {field.value ? format(field.value, 'PPP') : <span>Pick a date</span>}
+                            {field.value ? format(field.value, 'PPP', { locale: es }) : <span>Elige una fecha</span>}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
                       <PopoverContent className="w-auto p-0" align="start">
                         <Calendar
+                          locale={es}
                           mode="single"
                           selected={field.value}
                           onSelect={field.onChange}
@@ -189,15 +191,15 @@ export default function MemberForm({ member, families }: MemberFormProps) {
                 name="familyId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Family Group</FormLabel>
+                    <FormLabel>Grupo Familiar</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Assign to a family" />
+                          <SelectValue placeholder="Asignar a una familia" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="none">No family assigned</SelectItem>
+                        <SelectItem value="none">Sin familia asignada</SelectItem>
                         {families.map((family) => (
                           <SelectItem key={family.id} value={family.id}>
                             {family.name}
@@ -205,7 +207,7 @@ export default function MemberForm({ member, families }: MemberFormProps) {
                         ))}
                       </SelectContent>
                     </Select>
-                    <FormDescription>You can create new families on the Families page.</FormDescription>
+                    <FormDescription>Puedes crear nuevas familias en la página de Familias.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -213,10 +215,10 @@ export default function MemberForm({ member, families }: MemberFormProps) {
             </div>
             <div className="flex justify-end gap-2 pt-4">
               <Button type="button" variant="outline" onClick={() => router.back()}>
-                Cancel
+                Cancelar
               </Button>
               <Button type="submit" disabled={isPending}>
-                {isPending ? (member ? 'Saving...' : 'Creating...') : member ? 'Save Changes' : 'Create Member'}
+                {isPending ? (member ? 'Guardando...' : 'Creando...') : member ? 'Guardar Cambios' : 'Crear Miembro'}
               </Button>
             </div>
           </CardContent>

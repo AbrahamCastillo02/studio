@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -30,7 +31,7 @@ interface WelcomeMessageGeneratorProps {
 }
 
 const formSchema = z.object({
-  templateStyle: z.enum(['warm', 'formal', 'brief']),
+  templateStyle: z.enum(['cálido', 'formal', 'breve']),
   customMessageElements: z.string().optional(),
 });
 
@@ -44,7 +45,7 @@ export function WelcomeMessageGenerator({ open, onOpenChange, member }: WelcomeM
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      templateStyle: 'warm',
+      templateStyle: 'cálido',
       customMessageElements: '',
     },
   });
@@ -55,8 +56,8 @@ export function WelcomeMessageGenerator({ open, onOpenChange, member }: WelcomeM
       try {
         const result = await generatePersonalizedWelcomeMessage({
           memberName: member.name,
-          joinDate: format(new Date(member.joinDate), 'MMMM d, yyyy'),
-          churchName: 'Congregation Connect Church',
+          joinDate: format(new Date(member.joinDate), 'd MMMM, yyyy', { locale: es }),
+          churchName: 'Iglesia Conexión Congregación',
           templateStyle: data.templateStyle,
           customMessageElements: data.customMessageElements,
         });
@@ -65,8 +66,8 @@ export function WelcomeMessageGenerator({ open, onOpenChange, member }: WelcomeM
         console.error('Failed to generate welcome message:', error);
         toast({
           variant: 'destructive',
-          title: 'Generation Failed',
-          description: 'Could not generate a welcome message. Please try again.',
+          title: 'Falló la Generación',
+          description: 'No se pudo generar un mensaje de bienvenida. Por favor, inténtalo de nuevo.',
         });
       }
     });
@@ -75,8 +76,8 @@ export function WelcomeMessageGenerator({ open, onOpenChange, member }: WelcomeM
   const handleCopyToClipboard = () => {
     navigator.clipboard.writeText(generatedMessage);
     toast({
-      title: 'Copied to Clipboard',
-      description: 'The welcome message has been copied.',
+      title: 'Copiado al Portapapeles',
+      description: 'El mensaje de bienvenida ha sido copiado.',
     });
   };
 
@@ -86,10 +87,10 @@ export function WelcomeMessageGenerator({ open, onOpenChange, member }: WelcomeM
         <DialogHeader>
           <DialogTitle className="font-headline flex items-center gap-2 text-2xl">
             <Sparkles className="h-6 w-6 text-primary" />
-            AI Welcome Message Generator
+            Generador de Mensajes de Bienvenida con IA
           </DialogTitle>
           <DialogDescription>
-            Create a personalized welcome message for {member.name}.
+            Crea un mensaje de bienvenida personalizado para {member.name}.
           </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -100,7 +101,7 @@ export function WelcomeMessageGenerator({ open, onOpenChange, member }: WelcomeM
                 name="templateStyle"
                 render={({ field }) => (
                   <FormItem className="space-y-3">
-                    <FormLabel>Message Tone</FormLabel>
+                    <FormLabel>Tono del Mensaje</FormLabel>
                     <FormControl>
                       <RadioGroup
                         onValueChange={field.onChange}
@@ -109,21 +110,21 @@ export function WelcomeMessageGenerator({ open, onOpenChange, member }: WelcomeM
                       >
                         <FormItem className="flex items-center space-x-3 space-y-0">
                           <FormControl>
-                            <RadioGroupItem value="warm" />
+                            <RadioGroupItem value="cálido" />
                           </FormControl>
-                          <FormLabel className="font-normal">Warm & Friendly</FormLabel>
+                          <FormLabel className="font-normal">Cálido y Amigable</FormLabel>
                         </FormItem>
                         <FormItem className="flex items-center space-x-3 space-y-0">
                           <FormControl>
                             <RadioGroupItem value="formal" />
                           </FormControl>
-                          <FormLabel className="font-normal">Formal & Official</FormLabel>
+                          <FormLabel className="font-normal">Formal y Oficial</FormLabel>
                         </FormItem>
                         <FormItem className="flex items-center space-x-3 space-y-0">
                           <FormControl>
-                            <RadioGroupItem value="brief" />
+                            <RadioGroupItem value="breve" />
                           </FormControl>
-                          <FormLabel className="font-normal">Brief & Concise</FormLabel>
+                          <FormLabel className="font-normal">Breve y Conciso</FormLabel>
                         </FormItem>
                       </RadioGroup>
                     </FormControl>
@@ -136,10 +137,10 @@ export function WelcomeMessageGenerator({ open, onOpenChange, member }: WelcomeM
                 name="customMessageElements"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Additional Details</FormLabel>
+                    <FormLabel>Detalles Adicionales</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="e.g., Mention their interest in the youth group..."
+                        placeholder="p. ej., Mencionar su interés en el grupo de jóvenes..."
                         className="resize-none"
                         {...field}
                       />
@@ -149,18 +150,18 @@ export function WelcomeMessageGenerator({ open, onOpenChange, member }: WelcomeM
                 )}
               />
               <Button type="submit" disabled={isPending} className="w-full">
-                {isPending ? 'Generating...' : <><Wand2 className="mr-2 h-4 w-4" /> Generate Message</>}
+                {isPending ? 'Generando...' : <><Wand2 className="mr-2 h-4 w-4" /> Generar Mensaje</>}
               </Button>
             </form>
           </Form>
 
           <div className="space-y-4">
-            <FormLabel>Generated Message</FormLabel>
+            <FormLabel>Mensaje Generado</FormLabel>
             <div className="relative">
               <Textarea
                 readOnly
                 value={generatedMessage}
-                placeholder="Your generated welcome message will appear here..."
+                placeholder="Tu mensaje de bienvenida generado aparecerá aquí..."
                 className="h-[260px] resize-none pr-10"
               />
               {generatedMessage && (

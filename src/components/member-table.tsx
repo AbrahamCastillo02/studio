@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { MoreHorizontal, PlusCircle, Search, Sparkles } from 'lucide-react';
 import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 import {
   Table,
@@ -67,8 +68,8 @@ export default function MemberTable({ members, families }: { members: MemberWith
       const result = await deleteMember(memberToDelete.id);
       if (result.success) {
         toast({
-          title: 'Member Deleted',
-          description: `Successfully deleted ${memberToDelete.name}.`,
+          title: 'Miembro Eliminado',
+          description: `Se ha eliminado a ${memberToDelete.name} correctamente.`,
         });
         setMemberToDelete(null);
         setIsDeleteDialogOpen(false);
@@ -95,15 +96,15 @@ export default function MemberTable({ members, families }: { members: MemberWith
     <>
     <Card>
       <CardHeader>
-        <CardTitle>Congregation Members</CardTitle>
+        <CardTitle>Miembros de la Congregación</CardTitle>
         <CardDescription>
-            A list of all members in your congregation.
+            Una lista de todos los miembros de tu congregación.
         </CardDescription>
         <div className="relative mt-2">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
-              placeholder="Search by name, email, or family..."
+              placeholder="Buscar por nombre, email o familia..."
               className="w-full rounded-lg bg-background pl-8 md:w-[300px]"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -115,12 +116,12 @@ export default function MemberTable({ members, families }: { members: MemberWith
           <TableHeader>
             <TableRow>
               <TableHead className="w-[80px]">Avatar</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead className="hidden md:table-cell">Family</TableHead>
-              <TableHead className="hidden lg:table-cell">Join Date</TableHead>
-              <TableHead>Contact</TableHead>
+              <TableHead>Nombre</TableHead>
+              <TableHead className="hidden md:table-cell">Familia</TableHead>
+              <TableHead className="hidden lg:table-cell">Fecha de Ingreso</TableHead>
+              <TableHead>Contacto</TableHead>
               <TableHead>
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">Acciones</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -143,7 +144,7 @@ export default function MemberTable({ members, families }: { members: MemberWith
                     )}
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">
-                    {format(new Date(member.joinDate), 'MMMM d, yyyy')}
+                    {format(new Date(member.joinDate), 'd MMMM, yyyy', { locale: es })}
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col text-sm">
@@ -160,20 +161,20 @@ export default function MemberTable({ members, families }: { members: MemberWith
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuLabel>Acciones</DropdownMenuLabel>
                         <DropdownMenuItem asChild>
-                            <Link href={`/members/${member.id}/edit`}>Edit</Link>
+                            <Link href={`/members/${member.id}/edit`}>Editar</Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => openWelcomeGenerator(member)}>
                             <Sparkles className="mr-2 h-4 w-4"/>
-                            Generate Welcome
+                            Generar Bienvenida
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           className="text-destructive focus:text-destructive"
                           onClick={() => openDeleteDialog(member)}
                         >
-                          Delete
+                          Eliminar
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -183,7 +184,7 @@ export default function MemberTable({ members, families }: { members: MemberWith
             ) : (
               <TableRow>
                 <TableCell colSpan={6} className="h-24 text-center">
-                  No members found.
+                  No se encontraron miembros.
                 </TableCell>
               </TableRow>
             )}
@@ -195,15 +196,15 @@ export default function MemberTable({ members, families }: { members: MemberWith
     <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
             <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>¿Estás absolutamente seguro?</AlertDialogTitle>
             <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete {memberToDelete?.name}'s profile.
+                Esta acción no se puede deshacer. Esto eliminará permanentemente el perfil de {memberToDelete?.name}.
             </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} disabled={isPending}>
-                {isPending ? 'Deleting...' : 'Continue'}
+                {isPending ? 'Eliminando...' : 'Continuar'}
             </AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>

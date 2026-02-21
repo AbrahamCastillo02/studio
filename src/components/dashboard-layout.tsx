@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   // In a real app, you'd fetch the user from a session
-  const user = { name: 'Admin User', email: 'admin@church.com' };
+  const user = { name: 'Usuario Administrador', email: 'admin@iglesia.com' };
 
   return (
     <SidebarProvider>
@@ -41,10 +41,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="ml-auto size-8">
                   <LogOut />
-                  <span className="sr-only">Log out</span>
+                  <span className="sr-only">Cerrar Sesión</span>
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="right">Log out</TooltipContent>
+              <TooltipContent side="right">Cerrar Sesión</TooltipContent>
             </Tooltip>
           </div>
         </SidebarFooter>

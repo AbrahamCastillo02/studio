@@ -7,10 +7,10 @@ import { Member, Family } from "./definitions";
 
 const MemberSchema = z.object({
     id: z.string(),
-    name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-    email: z.string().email({ message: "Please enter a valid email." }),
-    phone: z.string().min(5, { message: "Please enter a valid phone number." }),
-    address: z.string().min(5, { message: "Please enter a valid address." }),
+    name: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
+    email: z.string().email({ message: "Por favor, introduce un email válido." }),
+    phone: z.string().min(5, { message: "Por favor, introduce un número de teléfono válido." }),
+    address: z.string().min(5, { message: "Por favor, introduce una dirección válida." }),
     joinDate: z.string(),
     familyId: z.string().optional(),
 });
@@ -36,7 +36,7 @@ export async function createMember(formData: FormData): Promise<ActionResponse> 
     if (!validatedFields.success) {
         return {
             success: false,
-            message: validatedFields.error.flatten().fieldErrors[Object.keys(validatedFields.error.flatten().fieldErrors)[0]][0] || "Invalid data",
+            message: validatedFields.error.flatten().fieldErrors[Object.keys(validatedFields.error.flatten().fieldErrors)[0]][0] || "Datos inválidos",
         };
     }
     
@@ -50,9 +50,9 @@ export async function createMember(formData: FormData): Promise<ActionResponse> 
     try {
         addMemberData(newMember);
         revalidatePath('/');
-        return { success: true, message: "Member created successfully." };
+        return { success: true, message: "Miembro creado con éxito." };
     } catch (e) {
-        return { success: false, message: "Failed to create member." };
+        return { success: false, message: "Error al crear el miembro." };
     }
 }
 
@@ -70,7 +70,7 @@ export async function updateMember(id: string, formData: FormData): Promise<Acti
     if (!validatedFields.success) {
         return {
             success: false,
-            message: "Invalid data provided for update.",
+            message: "Datos inválidos para la actualización.",
         };
     }
     
@@ -87,9 +87,9 @@ export async function updateMember(id: string, formData: FormData): Promise<Acti
         updateMemberData(updatedMember);
         revalidatePath('/');
         revalidatePath(`/members/${id}/edit`);
-        return { success: true, message: "Member updated successfully." };
+        return { success: true, message: "Miembro actualizado con éxito." };
     } catch(e) {
-        return { success: false, message: "Failed to update member." };
+        return { success: false, message: "Error al actualizar el miembro." };
     }
 }
 
@@ -97,15 +97,15 @@ export async function deleteMember(id: string): Promise<ActionResponse> {
     try {
         deleteMemberData(id);
         revalidatePath('/');
-        return { success: true, message: "Member deleted." };
+        return { success: true, message: "Miembro eliminado." };
     } catch (e) {
-        return { success: false, message: "Failed to delete member." };
+        return { success: false, message: "Error al eliminar el miembro." };
     }
 }
 
 
 const FamilySchema = z.object({
-  name: z.string().min(3, { message: "Family name must be at least 3 characters." }),
+  name: z.string().min(3, { message: "El nombre de la familia debe tener al menos 3 caracteres." }),
 });
 
 export async function createFamily(formData: FormData): Promise<ActionResponse> {
@@ -116,7 +116,7 @@ export async function createFamily(formData: FormData): Promise<ActionResponse> 
     if (!validatedFields.success) {
         return {
             success: false,
-            message: validatedFields.error.flatten().fieldErrors.name?.[0] || "Invalid data",
+            message: validatedFields.error.flatten().fieldErrors.name?.[0] || "Datos inválidos",
         };
     }
 
@@ -128,8 +128,8 @@ export async function createFamily(formData: FormData): Promise<ActionResponse> 
     try {
         addFamilyData(newFamily);
         revalidatePath('/families');
-        return { success: true, message: "Family created successfully." };
+        return { success: true, message: "Familia creada con éxito." };
     } catch (e) {
-        return { success: false, message: "Failed to create family." };
+        return { success: false, message: "Error al crear la familia." };
     }
 }

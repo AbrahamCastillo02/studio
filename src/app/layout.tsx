@@ -4,8 +4,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { DashboardLayout } from '@/components/dashboard-layout';
 
 export const metadata: Metadata = {
-  title: 'Congregation Connect',
-  description: 'A dashboard for managing church members.',
+  title: 'Conexión Congregación',
+  description: 'Un panel para gestionar los miembros de la iglesia.',
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

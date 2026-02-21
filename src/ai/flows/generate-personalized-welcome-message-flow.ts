@@ -12,17 +12,17 @@ import {z} from 'genkit';
 
 // Input Schema
 const GenerateWelcomeMessageInputSchema = z.object({
-  memberName: z.string().describe("The full name of the new church member."),
-  joinDate: z.string().describe("The date the member joined the church, e.g., 'January 15, 2024'."),
-  churchName: z.string().describe("The name of the church."),
-  customMessageElements: z.string().optional().describe("Any additional custom details or personalization elements to include in the message."),
-  templateStyle: z.enum(['warm', 'formal', 'brief']).describe("The desired tone and style of the welcome message.")
+  memberName: z.string().describe("El nombre completo del nuevo miembro de la iglesia."),
+  joinDate: z.string().describe("La fecha en que el miembro se unió a la iglesia, p. ej., '15 de enero de 2024'."),
+  churchName: z.string().describe("El nombre de la iglesia."),
+  customMessageElements: z.string().optional().describe("Cualquier detalle personalizado adicional o elementos a incluir en el mensaje."),
+  templateStyle: z.enum(['cálido', 'formal', 'breve']).describe("El tono y estilo deseado para el mensaje de bienvenida.")
 });
 export type GenerateWelcomeMessageInput = z.infer<typeof GenerateWelcomeMessageInputSchema>;
 
 // Output Schema
 const GenerateWelcomeMessageOutputSchema = z.object({
-  welcomeMessage: z.string().describe("The generated personalized welcome message.")
+  welcomeMessage: z.string().describe("El mensaje de bienvenida personalizado generado.")
 });
 export type GenerateWelcomeMessageOutput = z.infer<typeof GenerateWelcomeMessageOutputSchema>;
 
@@ -31,24 +31,24 @@ const generateWelcomeMessagePrompt = ai.definePrompt({
   name: 'generateWelcomeMessagePrompt',
   input: {schema: GenerateWelcomeMessageInputSchema},
   output: {schema: GenerateWelcomeMessageOutputSchema},
-  prompt: `You are an AI assistant designed to help church administrators generate warm and personalized welcome messages for new members.
-Your goal is to create a friendly, inviting, and consistent message that reflects the {{churchName}}'s welcoming spirit.
+  prompt: `Eres un asistente de IA diseñado para ayudar a los administradores de la iglesia a generar mensajes de bienvenida cálidos y personalizados para los nuevos miembros.
+Tu objetivo es crear un mensaje amigable, acogedor y consistente que refleje el espíritu de bienvenida de {{churchName}}.
 
-Generate a welcome message for a new member named {{{memberName}}} who joined the church on {{{joinDate}}}.
+Genera un mensaje de bienvenida para un nuevo miembro llamado {{{memberName}}} que se unió a la iglesia el {{{joinDate}}}.
 
-Consider the following details for personalization:
+Considera los siguientes detalles para la personalización:
 {{#if customMessageElements}}
-Additional details: {{{customMessageElements}}}
+Detalles adicionales: {{{customMessageElements}}}
 {{/if}}
 
-The message should adopt a {{{templateStyle}}} tone.
+El mensaje debe adoptar un tono {{{templateStyle}}}.
 
-Start the message with a warm greeting and officially welcome them to the church family.
-Mention the church name.
-Encourage them to get involved and feel at home.
-End with a warm closing.
-The message should be professional yet heartfelt.
-Format the output as a JSON object with a single key 'welcomeMessage' containing the generated text.`
+Comienza el mensaje con un cálido saludo y dales la bienvenida oficialmente a la familia de la iglesia.
+Menciona el nombre de la iglesia.
+Anímalos a involucrarse y a sentirse como en casa.
+Termina con una cálida despedida.
+El mensaje debe ser profesional pero sincero.
+Formatea la salida como un objeto JSON con una única clave 'welcomeMessage' que contenga el texto generado.`
 });
 
 // Flow definition
@@ -61,7 +61,7 @@ const generatePersonalizedWelcomeMessageFlow = ai.defineFlow(
   async (input) => {
     const {output} = await generateWelcomeMessagePrompt(input);
     if (!output) {
-      throw new Error('Failed to generate welcome message.');
+      throw new Error('No se pudo generar el mensaje de bienvenida.');
     }
     return output;
   }

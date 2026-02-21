@@ -7,8 +7,8 @@ export default async function NewMemberPage() {
     return (
         <div className="p-4 md:p-6">
             <div className="mb-6">
-                <h1 className="font-headline text-3xl font-semibold tracking-tight">New Member Profile</h1>
-                <p className="text-muted-foreground">Fill in the details to register a new member.</p>
+                <h1 className="font-headline text-3xl font-semibold tracking-tight">Perfil de Nuevo Miembro</h1>
+                <p className="text-muted-foreground">Rellena los detalles para registrar un nuevo miembro.</p>
             </div>
             <MemberForm families={families} />
         </div>

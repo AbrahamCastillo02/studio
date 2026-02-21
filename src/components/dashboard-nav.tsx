@@ -6,8 +6,8 @@ import { Users, Home, HeartHandshake } from 'lucide-react';
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 
 const navItems = [
-  { href: '/', label: 'Members', icon: Users },
-  { href: '/families', label: 'Families', icon: HeartHandshake },
+  { href: '/', label: 'Miembros', icon: Users },
+  { href: '/families', label: 'Familias', icon: HeartHandshake },
 ];
 
 export function DashboardNav() {

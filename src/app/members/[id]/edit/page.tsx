@@ -16,8 +16,8 @@ export default async function EditMemberPage({ params }: { params: { id: string 
     return (
         <div className="p-4 md:p-6">
             <div className="mb-6">
-                <h1 className="font-headline text-3xl font-semibold tracking-tight">Edit Profile</h1>
-                <p className="text-muted-foreground">Update the details for {member.name}.</p>
+                <h1 className="font-headline text-3xl font-semibold tracking-tight">Editar Perfil</h1>
+                <p className="text-muted-foreground">Actualiza los detalles de {member.name}.</p>
             </div>
             <MemberForm member={member} families={families} />
         </div>
