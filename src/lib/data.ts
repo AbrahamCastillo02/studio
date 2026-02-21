@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { Member, MemberWithDetails, Church, Transaction } from './definitions';
+import { Member, MemberWithDetails, Church, Transaction, Event } from './definitions';
 
 // In-memory store
 let churches: Church[] = [
@@ -105,6 +105,14 @@ let transactions: Transaction[] = [
   { id: 'txn8', churchId: 'church1', date: '2024-07-19T00:00:00.000Z', description: 'Gastos de sonido para evento', amount: 200.00, type: 'Egreso', category: 'Eventos Especiales' },
 ];
 
+let events: Event[] = [
+  { id: 'evt1', churchId: 'church1', date: new Date(new Date().getFullYear(), new Date().getMonth(), 25).toISOString(), title: 'Reunión de Jóvenes', description: 'Encuentro semanal del grupo de jóvenes.' },
+  { id: 'evt2', churchId: 'church1', date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 2).toISOString(), title: 'Ayuno Congregacional', description: 'Día de ayuno y oración por la comunidad.' },
+  { id: 'evt3', churchId: 'church2', date: new Date(new Date().getFullYear(), new Date().getMonth(), 28).toISOString(), title: 'Noche de Adoración', description: 'Servicio especial enfocado en la alabanza y adoración.' },
+  { id: 'evt4', churchId: 'church3', date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 5).toISOString(), title: 'Campaña Evangelística', description: 'Evento de alcance en la plaza principal.' },
+  { id: 'evt5', churchId: 'church4', date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 10).toISOString(), title: 'Taller de Matrimonios', description: 'Seminario para parejas.' },
+];
+
 // Simulate API latency
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -131,6 +139,12 @@ export const getTransactions = cache(async (): Promise<Transaction[]> => {
     await delay(50);
     return transactions;
 });
+
+export const getEvents = cache(async (): Promise<Event[]> => {
+  await delay(50);
+  return events;
+});
+
 
 // These functions mutate the in-memory store.
 // In a real app, they would be database calls.
