@@ -19,7 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { createMember, updateMember } from '@/lib/actions';
 import { cn } from '@/lib/utils';
-import type { Member, Family, Church } from '@/lib/definitions';
+import { memberStatuses, type Member, type Family, type Church } from '@/lib/definitions';
 
 const formSchema = z.object({
   name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres.'),
@@ -30,6 +30,7 @@ const formSchema = z.object({
   birthDate: z.date({ required_error: 'La fecha de nacimiento es obligatoria.' }),
   familyId: z.string().optional(),
   churchId: z.string({ required_error: "La iglesia es obligatoria." }).min(1, "Debes seleccionar una iglesia."),
+  status: z.enum(memberStatuses, { required_error: 'El estatus es obligatorio.' }),
 });
 
 type MemberFormData = z.infer<typeof formSchema>;
@@ -58,6 +59,7 @@ export default function MemberForm({ member, families, churches }: MemberFormPro
           birthDate: new Date(),
           familyId: '',
           churchId: '',
+          status: 'Nuevo Creyente',
         },
   });
 
@@ -73,6 +75,7 @@ export default function MemberForm({ member, families, churches }: MemberFormPro
       formData.append('familyId', data.familyId);
     }
     formData.append('churchId', data.churchId);
+    formData.append('status', data.status);
     
     startTransition(async () => {
       const action = member ? updateMember(member.id, formData) : createMember(formData);
@@ -275,6 +278,33 @@ export default function MemberForm({ member, families, churches }: MemberFormPro
                       </SelectContent>
                     </Select>
                     <FormDescription>La iglesia a la que pertenece el miembro.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Estatus</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecciona un estatus" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {memberStatuses.map((status) => (
+                          <SelectItem key={status} value={status}>
+                            {status}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>El rol o estatus actual del miembro en el centro.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

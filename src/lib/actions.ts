@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { addMemberData, updateMemberData, deleteMemberData, addFamilyData, getMemberById, addChurchData } from "./data";
-import { Member, Family, Church } from "./definitions";
+import { Member, Family, Church, memberStatuses } from "./definitions";
 
 const MemberSchema = z.object({
     id: z.string(),
@@ -15,6 +15,7 @@ const MemberSchema = z.object({
     birthDate: z.string(),
     familyId: z.string().optional(),
     churchId: z.string({ required_error: "La iglesia es obligatoria." }).min(1, "Debes seleccionar una iglesia."),
+    status: z.enum(memberStatuses, { required_error: "El estatus es obligatorio." }),
 });
 
 const CreateMemberSchema = MemberSchema.omit({ id: true });
@@ -35,6 +36,7 @@ export async function createMember(formData: FormData): Promise<ActionResponse> 
         birthDate: formData.get("birthDate"),
         familyId: formData.get("familyId"),
         churchId: formData.get("churchId"),
+        status: formData.get("status"),
     });
 
     if (!validatedFields.success) {
@@ -71,6 +73,7 @@ export async function updateMember(id: string, formData: FormData): Promise<Acti
         birthDate: formData.get("birthDate"),
         familyId: formData.get("familyId") || undefined,
         churchId: formData.get("churchId"),
+        status: formData.get("status"),
     });
 
     if (!validatedFields.success) {

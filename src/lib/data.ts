@@ -21,6 +21,7 @@ let members: Member[] = [
     churchId: 'church1',
     avatarUrl: 'https://picsum.photos/seed/avatar1/200/200',
     avatarHint: 'woman portrait',
+    status: 'Lideres Restauradores',
   },
   {
     id: '2',
@@ -34,6 +35,7 @@ let members: Member[] = [
     churchId: 'church2',
     avatarUrl: 'https://picsum.photos/seed/avatar2/200/200',
     avatarHint: 'man portrait',
+    status: 'Discipulos Restauradores',
   },
   {
     id: '3',
@@ -47,6 +49,7 @@ let members: Member[] = [
     churchId: 'church3',
     avatarUrl: 'https://picsum.photos/seed/avatar3/200/200',
     avatarHint: 'elderly woman',
+    status: 'Intercesor',
   },
   {
     id: '4',
@@ -59,6 +62,7 @@ let members: Member[] = [
     churchId: 'church4',
     avatarUrl: 'https://picsum.photos/seed/avatar4/200/200',
     avatarHint: 'young man',
+    status: 'Nuevo Creyente',
   },
   {
     id: '5',
@@ -72,6 +76,7 @@ let members: Member[] = [
     churchId: 'church1',
     avatarUrl: 'https://picsum.photos/seed/avatar5/200/200',
     avatarHint: 'woman portrait',
+    status: 'Diaconos',
   },
   {
     id: '6',
@@ -85,6 +90,7 @@ let members: Member[] = [
     churchId: 'church2',
     avatarUrl: 'https://picsum.photos/seed/avatar6/200/200',
     avatarHint: 'elderly man',
+    status: 'Pastores',
   },
 ];
 

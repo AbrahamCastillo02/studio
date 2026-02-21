@@ -58,7 +58,8 @@ export default function MemberTable({ members, families }: { members: MemberWith
     return members.filter((member) =>
       member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       member.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (member.family?.name.toLowerCase().includes(searchTerm.toLowerCase()))
+      (member.family && member.family.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      member.status.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [members, searchTerm]);
 
@@ -104,7 +105,7 @@ export default function MemberTable({ members, families }: { members: MemberWith
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
-              placeholder="Buscar por nombre, email o familia..."
+              placeholder="Buscar por nombre, email, familia o estatus..."
               className="w-full rounded-lg bg-background pl-8 md:w-[300px]"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -117,6 +118,7 @@ export default function MemberTable({ members, families }: { members: MemberWith
             <TableRow>
               <TableHead className="w-[80px]">Avatar</TableHead>
               <TableHead>Nombre</TableHead>
+              <TableHead className="hidden md:table-cell">Estatus</TableHead>
               <TableHead className="hidden md:table-cell">Familia</TableHead>
               <TableHead className="hidden lg:table-cell">Fecha de Ingreso</TableHead>
               <TableHead className="hidden lg:table-cell">Fecha de Nacimiento</TableHead>
@@ -137,6 +139,9 @@ export default function MemberTable({ members, families }: { members: MemberWith
                     </Avatar>
                   </TableCell>
                   <TableCell className="font-medium">{member.name}</TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    <Badge variant="outline">{member.status}</Badge>
+                  </TableCell>
                   <TableCell className="hidden md:table-cell">
                     {member.family ? (
                         <Badge variant="secondary">{member.family.name}</Badge>
@@ -187,7 +192,7 @@ export default function MemberTable({ members, families }: { members: MemberWith
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center">
+                <TableCell colSpan={8} className="h-24 text-center">
                   No se encontraron miembros.
                 </TableCell>
               </TableRow>
