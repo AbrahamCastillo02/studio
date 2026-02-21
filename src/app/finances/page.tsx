@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { DollarSign, ArrowUpCircle, ArrowDownCircle, Landmark, Building, Calendar as CalendarIcon, Wallet, PlusCircle } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -25,6 +25,7 @@ export default function FinancesPage() {
   const [selectedChurch, setSelectedChurch] = useState<Church | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isAddTxOpen, setIsAddTxOpen] = useState(false);
+  const [dataVersion, setDataVersion] = useState(0);
 
   useEffect(() => {
     async function fetchData() {
@@ -35,7 +36,7 @@ export default function FinancesPage() {
         ]);
         setChurches(churchData);
         setTransactions(transactionData);
-        if (churchData.length > 0) {
+        if (dataVersion === 0 && churchData.length > 0) { // Only set on initial load
           setSelectedChurch(churchData[0]);
         }
       } catch (error) {
@@ -45,7 +46,12 @@ export default function FinancesPage() {
       }
     }
     fetchData();
-  }, [isAddTxOpen]);
+  }, [dataVersion]);
+
+  const handleTransactionAdded = useCallback(() => {
+    setIsAddTxOpen(false);
+    setDataVersion(v => v + 1);
+  }, []);
 
   const churchTransactions = useMemo(() => {
     if (!selectedChurch) return [];
@@ -83,7 +89,7 @@ export default function FinancesPage() {
 
   const PIE_COLORS = ["#5B78D4", "#7A92E0", "#99ACEB", "#B8C5F7", "#D7DFFD"];
 
-  if (isLoading) {
+  if (isLoading && dataVersion === 0) {
     return <div className="p-6"><Skeleton className="h-screen w-full" /></div>;
   }
 
@@ -251,7 +257,7 @@ export default function FinancesPage() {
                             Registra un nuevo ingreso o egreso para la iglesia.
                         </DialogDescription>
                     </DialogHeader>
-                    <AddTransactionForm church={selectedChurch} onFinished={() => setIsAddTxOpen(false)} />
+                    <AddTransactionForm church={selectedChurch} onFinished={handleTransactionAdded} />
                 </DialogContent>
             </Dialog>
         </>
