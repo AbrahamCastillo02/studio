@@ -16,16 +16,16 @@ type PaymentMethod = {
 
 type Location = {
   id: string;
-  name: string;
-  flag: string;
+  city: string;
+  country: string;
   methods: PaymentMethod[];
 };
 
 const locations: Location[] = [
   {
     id: 'bolivar',
-    name: 'Bolívar',
-    flag: '🇻🇪',
+    city: 'Bolívar',
+    country: 'Venezuela',
     methods: [
       { type: 'Transferencia Bancaria', details: 'Banco: [Nombre del Banco]\nNúmero de Cuenta: [Número de Cuenta]\nA Nombre de: Centro de Restauración Puerta del Cielo\nRIF/CI: [Número]', icon: Banknote },
       { type: 'Pago Móvil', details: 'Banco: [Nombre del Banco]\nTeléfono: [Número de Teléfono]\nRIF/CI: [Número]', icon: Smartphone },
@@ -34,8 +34,8 @@ const locations: Location[] = [
   },
   {
     id: 'el-tigre',
-    name: 'El Tigre',
-    flag: '🇻🇪',
+    city: 'El Tigre',
+    country: 'Venezuela',
     methods: [
       { type: 'Transferencia Bancaria', details: 'Banco: [Nombre del Banco]\nNúmero de Cuenta: [Número de Cuenta]\nA Nombre de: Centro de Restauración Puerta del Cielo\nRIF/CI: [Número]', icon: Banknote },
       { type: 'Pago Móvil', details: 'Banco: [Nombre del Banco]\nTeléfono: [Número de Teléfono]\nRIF/CI: [Número]', icon: Smartphone },
@@ -44,8 +44,8 @@ const locations: Location[] = [
   },
   {
     id: 'lima',
-    name: 'Lima',
-    flag: '🇵🇪',
+    city: 'Lima',
+    country: 'Perú',
     methods: [
       { type: 'Transferencia Bancaria (BCP/Interbank)', details: 'Banco: [Nombre del Banco]\nNúmero de Cuenta: [Número de Cuenta]\nCCI: [Número de CCI]\nA Nombre de: [Nombre de la Asociación]', icon: Banknote },
       { type: 'Yape / Plin', details: 'Número de Teléfono: [Número de Teléfono]\nA Nombre de: [Nombre del Titular]', icon: Smartphone },
@@ -54,8 +54,8 @@ const locations: Location[] = [
   },
   {
     id: 'houston',
-    name: 'Houston',
-    flag: '🇺🇸',
+    city: 'Houston',
+    country: 'USA',
     methods: [
       { type: 'Zelle', details: 'Email: [correo@ejemplo.com]\nNombre: [Church Name]', icon: Smartphone },
       { type: 'Cash App', details: '$Cashtag: [$YourCashtag]', icon: Smartphone },
@@ -93,7 +93,7 @@ export default function FinancesPage() {
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button variant="outline" className="w-[280px] justify-between">
-                        {activeLocation ? `${activeLocation.flag} ${activeLocation.name}` : 'Selecciona la Iglesia'}
+                        {activeLocation ? `${activeLocation.city}, ${activeLocation.country}` : 'Selecciona la Iglesia'}
                         <ChevronDown className="ml-2 h-4 w-4" />
                     </Button>
                 </DropdownMenuTrigger>
@@ -102,7 +102,7 @@ export default function FinancesPage() {
                     <DropdownMenuSeparator />
                     {locations.map((location) => (
                         <DropdownMenuItem key={location.id} onSelect={() => handleLocationSelect(location)}>
-                            {location.flag} {location.name}
+                            {location.city}, {location.country}
                         </DropdownMenuItem>
                     ))}
                     <DropdownMenuSeparator />
@@ -159,7 +159,7 @@ export default function FinancesPage() {
                 <div className="md:col-span-3">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Cómo Contribuir en {activeLocation.name}</CardTitle>
+                            <CardTitle>Cómo Contribuir en {activeLocation.city}</CardTitle>
                             <CardDescription>Selecciona un método para dar tu ofrenda de manera segura.</CardDescription>
                         </CardHeader>
                         <CardContent>
