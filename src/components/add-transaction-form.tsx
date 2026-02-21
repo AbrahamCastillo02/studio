@@ -3,7 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useTransition } from 'react';
+import { useTransition, useEffect } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { CalendarIcon, DollarSign, PenSquare } from 'lucide-react';
@@ -45,9 +45,17 @@ export default function AddTransactionForm({ church, onFinished }: AddTransactio
       description: '',
       amount: undefined,
       type: 'Ingreso',
-      date: new Date(),
     },
   });
+
+  useEffect(() => {
+    form.reset({
+      description: '',
+      amount: undefined,
+      type: 'Ingreso',
+      date: new Date(),
+    });
+  }, [form]);
 
   const onSubmit = (data: TransactionFormData) => {
     const formData = new FormData();

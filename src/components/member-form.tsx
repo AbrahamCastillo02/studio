@@ -3,7 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useTransition } from 'react';
+import { useTransition, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
@@ -55,14 +55,29 @@ export default function MemberForm({ member, churches }: MemberFormProps) {
           email: '',
           phone: '',
           address: '',
-          joinDate: new Date(),
-          birthDate: new Date(),
           churchId: '',
           status: 'Nuevo Creyente',
           contactPersonName: '',
           contactPersonEmail: '',
         },
   });
+
+  useEffect(() => {
+    if (!member) {
+      form.reset({
+        name: '',
+        email: '',
+        phone: '',
+        address: '',
+        joinDate: new Date(),
+        birthDate: new Date(),
+        churchId: '',
+        status: 'Nuevo Creyente',
+        contactPersonName: '',
+        contactPersonEmail: '',
+      });
+    }
+  }, [form, member]);
 
   const onSubmit = (data: MemberFormData) => {
     const formData = new FormData();
