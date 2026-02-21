@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { Member, Family, MemberWithDetails, Church } from './definitions';
 
 // In-memory store
@@ -103,7 +104,7 @@ let families: Family[] = [
 // Simulate API latency
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-export async function getDirectoryData(): Promise<{ members: MemberWithDetails[], families: Family[], churches: Church[] }> {
+export const getDirectoryData = cache(async (): Promise<{ members: MemberWithDetails[], families: Family[], churches: Church[] }> => {
   await delay(50);
   const membersWithDetails = members.map(member => {
     const family = families.find(f => f.id === member.familyId);
@@ -111,22 +112,22 @@ export async function getDirectoryData(): Promise<{ members: MemberWithDetails[]
     return { ...member, family, church };
   });
   return { members: membersWithDetails, families, churches };
-}
+});
 
-export async function getMemberById(id: string): Promise<Member | undefined> {
+export const getMemberById = cache(async (id: string): Promise<Member | undefined> => {
     await delay(50);
     return members.find(m => m.id === id);
-}
+});
 
-export async function getFamilies(): Promise<Family[]> {
+export const getFamilies = cache(async (): Promise<Family[]> => {
     await delay(50);
     return families;
-}
+});
 
-export async function getChurches(): Promise<Church[]> {
+export const getChurches = cache(async (): Promise<Church[]> => {
     await delay(50);
     return churches;
-}
+});
 
 // These functions mutate the in-memory store.
 // In a real app, they would be database calls.
