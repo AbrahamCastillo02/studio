@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useTransition } from 'react';
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, isSameDay } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Calendar as CalendarIcon, PlusCircle, Building, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -137,11 +137,10 @@ export default function AgendaPage() {
 
   const eventDays = useMemo(() => churchEvents.map(event => parseISO(event.date)), [churchEvents]);
 
-  const upcomingEvents = useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0); // Start of today
-    return churchEvents.filter(event => parseISO(event.date) >= today);
-  }, [churchEvents]);
+  const selectedDayEvents = useMemo(() => {
+    if (!selectedDate) return [];
+    return churchEvents.filter(event => isSameDay(parseISO(event.date), selectedDate));
+  }, [churchEvents, selectedDate]);
 
   if (isLoading) {
     return (
@@ -209,78 +208,73 @@ export default function AgendaPage() {
         </div>
 
         {selectedChurch ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <Card className="lg:col-span-2">
-              <CardHeader>
-                <CardTitle>Calendario de Eventos</CardTitle>
-                <CardDescription>Eventos programados para {selectedChurch.name}.</CardDescription>
-              </CardHeader>
-              <CardContent className="flex justify-center">
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  onSelect={setSelectedDate}
-                  modifiers={{ events: eventDays }}
-                  modifiersClassNames={{
-                    events: 'bg-primary/20 text-primary-foreground rounded-full',
-                  }}
-                  className="rounded-md border"
-                  locale={es}
-                />
-              </CardContent>
-            </Card>
-
-            <Card className="lg:col-span-1">
-              <CardHeader>
-                <CardTitle>Próximos Eventos</CardTitle>
-                <CardDescription>Lo que viene en las próximas semanas.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {upcomingEvents.length > 0 ? (
-                  <ul className="space-y-4">
-                    {upcomingEvents.slice(0, 5).map(event => (
-                      <li key={event.id} className="group flex items-start gap-4">
-                        <div className="flex-shrink-0 text-center">
-                          <div className="text-sm font-bold uppercase text-primary">
-                            {format(parseISO(event.date), 'MMM', { locale: es })}
-                          </div>
-                          <div className="text-2xl font-bold">{format(parseISO(event.date), 'dd')}</div>
-                        </div>
-                        <div className="flex-1">
-                          <h4 className="font-semibold">{event.title}</h4>
-                          <p className="text-sm text-muted-foreground">{event.description}</p>
-                        </div>
-                        <div className="opacity-0 transition-opacity group-hover:opacity-100">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button size="icon" variant="ghost">
-                                <MoreHorizontal className="h-4 w-4" />
-                                <span className="sr-only">Abrir menú</span>
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                              <DropdownMenuItem onSelect={() => openEditDialog(event)}>Editar</DropdownMenuItem>
-                              <DropdownMenuItem
-                                onSelect={() => openDeleteAlert(event)}
-                                className="text-destructive focus:text-destructive"
-                              >
-                                Eliminar
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
-                    <p>No hay eventos próximos para esta iglesia.</p>
+          <Card>
+            <CardHeader>
+              <CardTitle>Agenda de {selectedChurch.name}</CardTitle>
+              <CardDescription>Selecciona un día para ver los eventos programados.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <div className="flex justify-center">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={setSelectedDate}
+                    modifiers={{ events: eventDays }}
+                    modifiersClassNames={{
+                      events: 'bg-primary/20 text-primary-foreground rounded-full',
+                    }}
+                    className="rounded-md border"
+                    locale={es}
+                  />
+                </div>
+                <div>
+                  <h3 className="mb-4 border-b pb-2 text-lg font-semibold">
+                    {selectedDate ? `Eventos para ${format(selectedDate, 'PPP', { locale: es })}` : 'Selecciona una fecha'}
+                  </h3>
+                  <div className="h-[260px] overflow-y-auto pr-2">
+                    {selectedDayEvents.length > 0 ? (
+                      <ul className="space-y-4">
+                        {selectedDayEvents.map(event => (
+                          <li key={event.id} className="group flex items-start gap-4">
+                            <div className="flex-1">
+                              <h4 className="font-semibold">{event.title}</h4>
+                              <p className="text-sm text-muted-foreground">{event.description}</p>
+                            </div>
+                            <div className="opacity-0 transition-opacity group-hover:opacity-100">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button size="icon" variant="ghost">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                    <span className="sr-only">Abrir menú</span>
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                                  <DropdownMenuItem onSelect={() => openEditDialog(event)}>Editar</DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onSelect={() => openDeleteAlert(event)}
+                                    className="text-destructive focus:text-destructive"
+                                  >
+                                    Eliminar
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
+                        <CalendarIcon className="mb-2 h-10 w-10" />
+                        <p>No hay eventos programados para este día.</p>
+                      </div>
+                    )}
                   </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         ) : (
           <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm p-12">
             <div className="flex flex-col items-center gap-1 text-center">
