@@ -11,6 +11,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Skeleton } from '@/components/ui/skeleton';
 import { getChurches, getEvents } from '@/lib/data';
 import type { Church, Event } from '@/lib/definitions';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import CreateChurchForm from '@/components/create-church-form';
 
 export default function AgendaPage() {
   const [churches, setChurches] = useState<Church[]>([]);
@@ -18,6 +20,8 @@ export default function AgendaPage() {
   const [selectedChurch, setSelectedChurch] = useState<Church | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [dataVersion, setDataVersion] = useState(0);
+  const [isAddChurchOpen, setIsAddChurchOpen] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
@@ -29,7 +33,7 @@ export default function AgendaPage() {
         ]);
         setChurches(churchData);
         setEvents(eventData);
-        if (churchData.length > 0) {
+        if (!selectedChurch && churchData.length > 0) {
           setSelectedChurch(churchData[0]);
         }
       } catch (error) {
@@ -39,7 +43,12 @@ export default function AgendaPage() {
       }
     }
     fetchData();
-  }, []);
+  }, [dataVersion]);
+
+  const handleChurchAdded = () => {
+    setIsAddChurchOpen(false);
+    setDataVersion(v => v + 1);
+  };
 
   const churchEvents = useMemo(() => {
     if (!selectedChurch) return [];
@@ -82,6 +91,7 @@ export default function AgendaPage() {
   }
 
   return (
+    <>
     <div className="flex flex-1 flex-col gap-6 p-4 md:gap-8 md:p-6">
       <div className="flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
         <div>
@@ -105,7 +115,7 @@ export default function AgendaPage() {
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => alert('Funcionalidad para añadir iglesia no implementada.')}>
+              <DropdownMenuItem onSelect={() => setIsAddChurchOpen(true)}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Añadir Iglesia
               </DropdownMenuItem>
@@ -182,5 +192,15 @@ export default function AgendaPage() {
         </div>
       )}
     </div>
+    <Dialog open={isAddChurchOpen} onOpenChange={setIsAddChurchOpen}>
+      <DialogContent>
+          <DialogHeader>
+              <DialogTitle>Añadir Nueva Iglesia</DialogTitle>
+              <DialogDescription>Añade una nueva ubicación de iglesia al directorio.</DialogDescription>
+          </DialogHeader>
+          <CreateChurchForm onFinished={handleChurchAdded} />
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }

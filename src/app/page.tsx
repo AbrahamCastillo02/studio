@@ -17,15 +17,18 @@ export default function MembersPage() {
   const [selectedChurch, setSelectedChurch] = useState<Church | null>(null);
   const [showAddChurch, setShowAddChurch] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [dataVersion, setDataVersion] = useState(0);
 
   useEffect(() => {
     async function fetchData() {
+      setIsLoading(true);
       try {
         const directoryData = await getDirectoryData();
         setData(directoryData);
-        if (directoryData.churches.length > 0) {
+        if (!selectedChurch && directoryData.churches.length > 0) {
           setSelectedChurch(directoryData.churches[0]);
-        } else {
+        }
+        if (directoryData.churches.length === 0) {
           setShowAddChurch(true); // If no churches, show add form
         }
       } catch (error) {
@@ -35,7 +38,7 @@ export default function MembersPage() {
       }
     }
     fetchData();
-  }, []);
+  }, [dataVersion]);
 
   const handleChurchSelect = (church: Church) => {
     setSelectedChurch(church);
@@ -46,6 +49,11 @@ export default function MembersPage() {
     setSelectedChurch(null);
     setShowAddChurch(true);
   }
+
+  const handleChurchAdded = () => {
+    setDataVersion(v => v + 1);
+    setShowAddChurch(false);
+  };
 
   if (isLoading) {
     return (
@@ -136,7 +144,7 @@ export default function MembersPage() {
                 <CardDescription>Añade una nueva ubicación de iglesia al directorio.</CardDescription>
             </CardHeader>
             <CardContent>
-                <CreateChurchForm />
+                <CreateChurchForm onFinished={handleChurchAdded} />
             </CardContent>
           </Card>
       )}

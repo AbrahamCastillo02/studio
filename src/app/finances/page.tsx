@@ -19,6 +19,7 @@ import { deleteTransaction } from '@/lib/actions';
 import type { Church, Transaction } from '@/lib/definitions';
 import AddTransactionForm from '@/components/add-transaction-form';
 import EditTransactionForm from '@/components/edit-transaction-form';
+import CreateChurchForm from '@/components/create-church-form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -36,6 +37,7 @@ export default function FinancesPage() {
   const [isDeletePending, startDeleteTransition] = useTransition();
   const { toast } = useToast();
   const [dataVersion, setDataVersion] = useState(0);
+  const [isAddChurchOpen, setIsAddChurchOpen] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
@@ -47,7 +49,7 @@ export default function FinancesPage() {
         ]);
         setChurches(churchData);
         setTransactions(transactionData);
-        if (dataVersion === 0 && churchData.length > 0) { // Only set on initial load
+        if (!selectedChurch && churchData.length > 0) {
           setSelectedChurch(churchData[0]);
         }
       } catch (error) {
@@ -67,6 +69,11 @@ export default function FinancesPage() {
   const handleTransactionEdited = useCallback(() => {
     setIsEditTxOpen(false);
     setTransactionToEdit(null);
+    setDataVersion(v => v + 1);
+  }, []);
+
+  const handleChurchAdded = useCallback(() => {
+    setIsAddChurchOpen(false);
     setDataVersion(v => v + 1);
   }, []);
 
@@ -166,6 +173,11 @@ export default function FinancesPage() {
                             {church.name}
                         </DropdownMenuItem>
                     ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={() => setIsAddChurchOpen(true)}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Añadir Iglesia
+                    </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
         </div>
@@ -359,6 +371,15 @@ export default function FinancesPage() {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
+            <Dialog open={isAddChurchOpen} onOpenChange={setIsAddChurchOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Añadir Nueva Iglesia</DialogTitle>
+                        <DialogDescription>Añade una nueva ubicación de iglesia al directorio.</DialogDescription>
+                    </DialogHeader>
+                    <CreateChurchForm onFinished={handleChurchAdded} />
+                </DialogContent>
+            </Dialog>
         </>
       ) : (
         <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm p-12">

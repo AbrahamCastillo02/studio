@@ -16,7 +16,11 @@ const churchSchema = z.object({
 
 type ChurchFormData = z.infer<typeof churchSchema>;
 
-export default function CreateChurchForm() {
+interface CreateChurchFormProps {
+  onFinished?: () => void;
+}
+
+export default function CreateChurchForm({ onFinished }: CreateChurchFormProps) {
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
     const formRef = useRef<HTMLFormElement>(null);
@@ -35,6 +39,7 @@ export default function CreateChurchForm() {
             if (result.success) {
                 toast({ title: "Iglesia Creada", description: `La iglesia ${data.name} ha sido añadida.` });
                 form.reset();
+                onFinished?.();
             } else {
                 toast({ variant: 'destructive', title: "Error", description: result.message });
             }
