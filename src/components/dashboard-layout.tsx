@@ -17,10 +17,16 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-3">
-             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-8 w-8 text-primary"><path d="m2 21 8-10-m0 0 8 10-m-8-10V3l-4 4 4 4-m0-8 4 4-4 4"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-8 w-8 text-primary">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                <path d="M2 12h20"/>
+                <path d="M12 7v10"/>
+                <path d="M8.5 12h7"/>
+            </svg>
             <div className="flex flex-col">
-              <span className="font-headline text-xl font-semibold tracking-tight">Centro de Restauración</span>
-              <span className="font-headline text-xl -mt-2">Mundial</span>
+              <span className="font-headline text-lg font-semibold tracking-tight">Centro de Restauración</span>
+              <span className="font-headline text-lg -mt-1.5">Mundial</span>
             </div>
           </div>
         </SidebarHeader>
