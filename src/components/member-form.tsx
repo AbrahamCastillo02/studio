@@ -19,7 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { createMember, updateMember } from '@/lib/actions';
 import { cn } from '@/lib/utils';
-import type { Member, Family } from '@/lib/definitions';
+import type { Member, Family, Church } from '@/lib/definitions';
 
 const formSchema = z.object({
   name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres.'),
@@ -28,6 +28,7 @@ const formSchema = z.object({
   address: z.string().min(5, 'Por favor, introduce una dirección válida.'),
   joinDate: z.date({ required_error: 'La fecha de ingreso es obligatoria.' }),
   familyId: z.string().optional(),
+  churchId: z.string({ required_error: "La iglesia es obligatoria." }).min(1, "Debes seleccionar una iglesia."),
 });
 
 type MemberFormData = z.infer<typeof formSchema>;
@@ -35,9 +36,10 @@ type MemberFormData = z.infer<typeof formSchema>;
 interface MemberFormProps {
   member?: Member;
   families: Family[];
+  churches: Church[];
 }
 
-export default function MemberForm({ member, families }: MemberFormProps) {
+export default function MemberForm({ member, families, churches }: MemberFormProps) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const { toast } = useToast();
@@ -53,6 +55,7 @@ export default function MemberForm({ member, families }: MemberFormProps) {
           address: '',
           joinDate: new Date(),
           familyId: '',
+          churchId: '',
         },
   });
 
@@ -66,6 +69,7 @@ export default function MemberForm({ member, families }: MemberFormProps) {
     if (data.familyId) {
       formData.append('familyId', data.familyId);
     }
+    formData.append('churchId', data.churchId);
     
     startTransition(async () => {
       const action = member ? updateMember(member.id, formData) : createMember(formData);
@@ -186,7 +190,9 @@ export default function MemberForm({ member, families }: MemberFormProps) {
                   </FormItem>
                 )}
               />
-              <FormField
+            </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+               <FormField
                 control={form.control}
                 name="familyId"
                 render={({ field }) => (
@@ -208,6 +214,31 @@ export default function MemberForm({ member, families }: MemberFormProps) {
                       </SelectContent>
                     </Select>
                     <FormDescription>Puedes crear nuevas familias en la página de Familias.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="churchId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Iglesia</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Asignar a una iglesia" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {churches.map((church) => (
+                          <SelectItem key={church.id} value={church.id}>
+                            {church.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>La iglesia a la que pertenece el miembro.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

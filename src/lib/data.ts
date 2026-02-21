@@ -1,6 +1,13 @@
-import { Member, Family, MemberWithFamily } from './definitions';
+import { Member, Family, MemberWithDetails, Church } from './definitions';
 
 // In-memory store
+let churches: Church[] = [
+  { id: 'church1', name: 'Bolivar, Venezuela' },
+  { id: 'church2', name: 'El Tigre, Venezuela' },
+  { id: 'church3', name: 'Lima, Peru' },
+  { id: 'church4', name: 'Houston, Texas' },
+];
+
 let members: Member[] = [
   {
     id: '1',
@@ -10,6 +17,7 @@ let members: Member[] = [
     address: 'Calle de la Gracia 123, Villafé, 12345',
     joinDate: '2023-03-15T00:00:00.000Z',
     familyId: 'fam1',
+    churchId: 'church1',
     avatarUrl: 'https://picsum.photos/seed/avatar1/200/200',
     avatarHint: 'woman portrait',
   },
@@ -21,6 +29,7 @@ let members: Member[] = [
     address: 'Camino de la Redención 456, Villafé, 12345',
     joinDate: '2023-05-20T00:00:00.000Z',
     familyId: 'fam1',
+    churchId: 'church2',
     avatarUrl: 'https://picsum.photos/seed/avatar2/200/200',
     avatarHint: 'man portrait',
   },
@@ -32,6 +41,7 @@ let members: Member[] = [
     address: 'Calle del Espíritu 789, Villafé, 12345',
     joinDate: '2022-11-10T00:00:00.000Z',
     familyId: 'fam2',
+    churchId: 'church3',
     avatarUrl: 'https://picsum.photos/seed/avatar3/200/200',
     avatarHint: 'elderly woman',
   },
@@ -42,6 +52,7 @@ let members: Member[] = [
     phone: '555-0104',
     address: 'Avenida de la Visión 101, Villafé, 12345',
     joinDate: '2024-01-05T00:00:00.000Z',
+    churchId: 'church4',
     avatarUrl: 'https://picsum.photos/seed/avatar4/200/200',
     avatarHint: 'young man',
   },
@@ -53,6 +64,7 @@ let members: Member[] = [
     address: 'Círculo de la Esperanza 212, Villafé, 12345',
     joinDate: '2023-09-01T00:00:00.000Z',
     familyId: 'fam3',
+    churchId: 'church1',
     avatarUrl: 'https://picsum.photos/seed/avatar5/200/200',
     avatarHint: 'woman portrait',
   },
@@ -63,6 +75,8 @@ let members: Member[] = [
     phone: '555-0106',
     address: 'Patio del Pacto 333, Villafé, 12345',
     joinDate: '2021-07-22T00:00:00.000Z',
+    familyId: 'fam2',
+    churchId: 'church2',
     avatarUrl: 'https://picsum.photos/seed/avatar6/200/200',
     avatarHint: 'elderly man',
   },
@@ -70,20 +84,21 @@ let members: Member[] = [
 
 let families: Family[] = [
   { id: 'fam1', name: 'Familia Vance-Ríos' },
-  { id: 'fam2', name: 'Familia Molinero' },
+  { id: 'fam2', name: 'Familia Molinero-Pendelton' },
   { id: 'fam3', name: 'Familia García' },
 ];
 
 // Simulate API latency
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-export async function getMembersAndFamilies(): Promise<{ members: MemberWithFamily[], families: Family[] }> {
+export async function getDirectoryData(): Promise<{ members: MemberWithDetails[], families: Family[], churches: Church[] }> {
   await delay(50);
-  const membersWithFamily = members.map(member => {
+  const membersWithDetails = members.map(member => {
     const family = families.find(f => f.id === member.familyId);
-    return { ...member, family };
+    const church = churches.find(c => c.id === member.churchId)!;
+    return { ...member, family, church };
   });
-  return { members: membersWithFamily, families };
+  return { members: membersWithDetails, families, churches };
 }
 
 export async function getMemberById(id: string): Promise<Member | undefined> {
@@ -94,6 +109,11 @@ export async function getMemberById(id: string): Promise<Member | undefined> {
 export async function getFamilies(): Promise<Family[]> {
     await delay(50);
     return families;
+}
+
+export async function getChurches(): Promise<Church[]> {
+    await delay(50);
+    return churches;
 }
 
 // These functions mutate the in-memory store.
@@ -115,4 +135,8 @@ export function deleteMemberData(id: string) {
 
 export function addFamilyData(newFamily: Family) {
     families.push(newFamily);
+}
+
+export function addChurchData(newChurch: Church) {
+    churches.push(newChurch);
 }

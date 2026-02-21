@@ -2,8 +2,8 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { addMemberData, updateMemberData, deleteMemberData, addFamilyData } from "./data";
-import { Member, Family } from "./definitions";
+import { addMemberData, updateMemberData, deleteMemberData, addFamilyData, getMemberById, addChurchData } from "./data";
+import { Member, Family, Church } from "./definitions";
 
 const MemberSchema = z.object({
     id: z.string(),
@@ -13,6 +13,7 @@ const MemberSchema = z.object({
     address: z.string().min(5, { message: "Por favor, introduce una dirección válida." }),
     joinDate: z.string(),
     familyId: z.string().optional(),
+    churchId: z.string({ required_error: "La iglesia es obligatoria." }).min(1, "Debes seleccionar una iglesia."),
 });
 
 const CreateMemberSchema = MemberSchema.omit({ id: true });
@@ -31,6 +32,7 @@ export async function createMember(formData: FormData): Promise<ActionResponse> 
         address: formData.get("address"),
         joinDate: formData.get("joinDate"),
         familyId: formData.get("familyId"),
+        churchId: formData.get("churchId"),
     });
 
     if (!validatedFields.success) {
@@ -65,6 +67,7 @@ export async function updateMember(id: string, formData: FormData): Promise<Acti
         address: formData.get("address"),
         joinDate: formData.get("joinDate"),
         familyId: formData.get("familyId") || undefined,
+        churchId: formData.get("churchId"),
     });
 
     if (!validatedFields.success) {
@@ -78,11 +81,11 @@ export async function updateMember(id: string, formData: FormData): Promise<Acti
 
     try {
         // We need to fetch the existing member to preserve the avatar
-        const existingMember = (await import('./data')).getMemberById(id);
+        const existingMember = await getMemberById(id);
         const updatedMember: Member = {
             ...memberToUpdate,
-            avatarUrl: (await existingMember)?.avatarUrl || `https://picsum.photos/seed/${id}/200/200`,
-            avatarHint: (await existingMember)?.avatarHint || 'person portrait',
+            avatarUrl: existingMember?.avatarUrl || `https://picsum.photos/seed/${id}/200/200`,
+            avatarHint: existingMember?.avatarHint || 'person portrait',
         };
         updateMemberData(updatedMember);
         revalidatePath('/');
@@ -131,5 +134,35 @@ export async function createFamily(formData: FormData): Promise<ActionResponse> 
         return { success: true, message: "Familia creada con éxito." };
     } catch (e) {
         return { success: false, message: "Error al crear la familia." };
+    }
+}
+
+const ChurchSchema = z.object({
+  name: z.string().min(3, { message: "El nombre de la iglesia debe tener al menos 3 caracteres." }),
+});
+
+export async function createChurch(formData: FormData): Promise<ActionResponse> {
+    const validatedFields = ChurchSchema.safeParse({
+        name: formData.get("name"),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            success: false,
+            message: validatedFields.error.flatten().fieldErrors.name?.[0] || "Datos inválidos",
+        };
+    }
+
+    const newChurch: Church = {
+        id: `church-${crypto.randomUUID()}`,
+        name: validatedFields.data.name,
+    };
+
+    try {
+        addChurchData(newChurch);
+        revalidatePath('/');
+        return { success: true, message: "Iglesia creada con éxito." };
+    } catch (e) {
+        return { success: false, message: "Error al crear la iglesia." };
     }
 }

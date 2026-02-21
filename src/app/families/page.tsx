@@ -1,11 +1,11 @@
-import { getMembersAndFamilies } from "@/lib/data"
+import { getDirectoryData } from "@/lib/data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
 import CreateFamilyForm from "@/components/create-family-form"
 
 export default async function FamiliesPage() {
-    const { members, families } = await getMembersAndFamilies();
+    const { members, families } = await getDirectoryData();
 
     return (
         <div className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">

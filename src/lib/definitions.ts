@@ -1,3 +1,8 @@
+export type Church = {
+  id: string;
+  name: string;
+};
+
 export type Member = {
   id: string;
   name: string;
@@ -6,6 +11,7 @@ export type Member = {
   address: string;
   joinDate: string;
   familyId?: string;
+  churchId: string;
   avatarUrl: string;
   avatarHint: string;
 };
@@ -15,4 +21,7 @@ export type Family = {
   name: string;
 };
 
-export type MemberWithFamily = Member & { family?: Family };
+export type MemberWithDetails = Member & { 
+  family?: Family,
+  church: Church 
+};

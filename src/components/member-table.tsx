@@ -38,17 +38,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import type { MemberWithFamily, Family } from '@/lib/definitions';
+import type { MemberWithDetails, Family } from '@/lib/definitions';
 import { deleteMember } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { WelcomeMessageGenerator } from './welcome-message-generator';
 
-export default function MemberTable({ members, families }: { members: MemberWithFamily[]; families: Family[] }) {
+export default function MemberTable({ members, families }: { members: MemberWithDetails[]; families: Family[] }) {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
-  const [memberToDelete, setMemberToDelete] = React.useState<MemberWithFamily | null>(null);
+  const [memberToDelete, setMemberToDelete] = React.useState<MemberWithDetails | null>(null);
   const [isPending, startTransition] = React.useTransition();
-  const [welcomeGeneratorState, setWelcomeGeneratorState] = React.useState<{ open: boolean; member: MemberWithFamily | null }>({
+  const [welcomeGeneratorState, setWelcomeGeneratorState] = React.useState<{ open: boolean; member: MemberWithDetails | null }>({
     open: false,
     member: null,
   });
@@ -83,12 +83,12 @@ export default function MemberTable({ members, families }: { members: MemberWith
     });
   };
 
-  const openDeleteDialog = (member: MemberWithFamily) => {
+  const openDeleteDialog = (member: MemberWithDetails) => {
     setMemberToDelete(member);
     setIsDeleteDialogOpen(true);
   };
   
-  const openWelcomeGenerator = (member: MemberWithFamily) => {
+  const openWelcomeGenerator = (member: MemberWithDetails) => {
     setWelcomeGeneratorState({ open: true, member });
   };
 
@@ -96,9 +96,9 @@ export default function MemberTable({ members, families }: { members: MemberWith
     <>
     <Card>
       <CardHeader>
-        <CardTitle>Miembros de la Congregación</CardTitle>
+        <CardTitle>Miembros de la Iglesia</CardTitle>
         <CardDescription>
-            Una lista de todos los miembros de tu congregación.
+            Una lista de todos los miembros de esta iglesia.
         </CardDescription>
         <div className="relative mt-2">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -196,7 +196,7 @@ export default function MemberTable({ members, families }: { members: MemberWith
     <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
             <AlertDialogHeader>
-            <AlertDialogTitle>¿Estás absolutamente seguro?</AlertDialogTitle>
+            <AlertDialogTitle>¿Estás absolutely seguro?</AlertDialogTitle>
             <AlertDialogDescription>
                 Esta acción no se puede deshacer. Esto eliminará permanentemente el perfil de {memberToDelete?.name}.
             </AlertDialogDescription>
