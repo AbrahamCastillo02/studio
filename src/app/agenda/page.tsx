@@ -1,11 +1,10 @@
 'use client';
 
 import { useState, useEffect, useMemo, useTransition } from 'react';
-import { format, parseISO, isSameDay } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Calendar as CalendarIcon, PlusCircle, Building, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   DropdownMenu,
@@ -40,7 +39,6 @@ export default function AgendaPage() {
   const [events, setEvents] = useState<Event[]>([]);
   const [selectedChurch, setSelectedChurch] = useState<Church | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [dataVersion, setDataVersion] = useState(0);
 
   const [isAddChurchOpen, setIsAddChurchOpen] = useState(false);
@@ -134,13 +132,19 @@ export default function AgendaPage() {
       .filter(e => e.churchId === selectedChurch.id)
       .sort((a, b) => parseISO(a.date).getTime() - parseISO(b.date).getTime());
   }, [events, selectedChurch]);
+  
+  const eventsByDate = useMemo(() => {
+    const groups: { [key: string]: Event[] } = {};
+    churchEvents.forEach(event => {
+        const dateKey = format(parseISO(event.date), 'yyyy-MM-dd');
+        if (!groups[dateKey]) {
+            groups[dateKey] = [];
+        }
+        groups[dateKey].push(event);
+    });
+    return Object.entries(groups).map(([date, events]) => ({ date, events }));
+  }, [churchEvents]);
 
-  const eventDays = useMemo(() => churchEvents.map(event => parseISO(event.date)), [churchEvents]);
-
-  const selectedDayEvents = useMemo(() => {
-    if (!selectedDate) return [];
-    return churchEvents.filter(event => isSameDay(parseISO(event.date), selectedDate));
-  }, [churchEvents, selectedDate]);
 
   if (isLoading) {
     return (
@@ -173,12 +177,12 @@ export default function AgendaPage() {
         <div className="flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h1 className="font-headline text-3xl font-semibold tracking-tight">Agenda y Eventos</h1>
-            <p className="text-muted-foreground">Calendario de actividades y eventos de la iglesia.</p>
+            <p className="text-muted-foreground">Lista de actividades y eventos de la iglesia.</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="w-full md:w-[280px] justify-between">
+                <Button variant="outline" className="w-full justify-between md:w-[280px]">
                   <span>{selectedChurch ? `${selectedChurch.name}` : 'Selecciona la Iglesia'}</span>
                   <Building className="ml-2 h-4 w-4" />
                 </Button>
@@ -210,69 +214,56 @@ export default function AgendaPage() {
         {selectedChurch ? (
           <Card>
             <CardHeader>
-              <CardTitle>Agenda de {selectedChurch.name}</CardTitle>
-              <CardDescription>Selecciona un día para ver los eventos programados.</CardDescription>
+              <CardTitle>Próximos Eventos en {selectedChurch.name}</CardTitle>
+              <CardDescription>Esta es la lista de eventos programados.</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <div className="flex justify-center">
-                  <Calendar
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={setSelectedDate}
-                    modifiers={{ events: eventDays }}
-                    modifiersClassNames={{
-                      events: 'bg-primary/20 text-primary-foreground rounded-full',
-                    }}
-                    className="rounded-md border"
-                    locale={es}
-                  />
-                </div>
-                <div>
-                  <h3 className="mb-4 border-b pb-2 text-lg font-semibold">
-                    {selectedDate ? `Eventos para ${format(selectedDate, 'PPP', { locale: es })}` : 'Selecciona una fecha'}
-                  </h3>
-                  <div className="h-[260px] overflow-y-auto pr-2">
-                    {selectedDayEvents.length > 0 ? (
-                      <ul className="space-y-4">
-                        {selectedDayEvents.map(event => (
-                          <li key={event.id} className="group flex items-start gap-4">
-                            <div className="flex-1">
-                              <h4 className="font-semibold">{event.title}</h4>
-                              <p className="text-sm text-muted-foreground">{event.description}</p>
-                            </div>
-                            <div className="opacity-0 transition-opacity group-hover:opacity-100">
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button size="icon" variant="ghost">
-                                    <MoreHorizontal className="h-4 w-4" />
-                                    <span className="sr-only">Abrir menú</span>
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                  <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                                  <DropdownMenuItem onSelect={() => openEditDialog(event)}>Editar</DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onSelect={() => openDeleteAlert(event)}
-                                    className="text-destructive focus:text-destructive"
-                                  >
-                                    Eliminar
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
+                <div className="space-y-8">
+                {eventsByDate.length > 0 ? (
+                    eventsByDate.map(({ date, events }) => (
+                        <div key={date}>
+                            <h3 className="mb-4 text-lg font-semibold tracking-tight">
+                                {format(parseISO(date), "EEEE, d 'de' MMMM", { locale: es })}
+                            </h3>
+                            <ul className="space-y-4">
+                            {events.map(event => (
+                                <li key={event.id} className="group flex items-start gap-4 rounded-md border p-4 transition-colors hover:bg-muted/50">
+                                    <div className="flex-1">
+                                        <h4 className="font-semibold">{event.title}</h4>
+                                        <p className="text-sm text-muted-foreground">{event.description}</p>
+                                    </div>
+                                    <div className="opacity-0 transition-opacity group-hover:opacity-100">
+                                        <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button size="icon" variant="ghost">
+                                            <MoreHorizontal className="h-4 w-4" />
+                                            <span className="sr-only">Abrir menú</span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                                            <DropdownMenuItem onSelect={() => openEditDialog(event)}>Editar</DropdownMenuItem>
+                                            <DropdownMenuItem
+                                            onSelect={() => openDeleteAlert(event)}
+                                            className="text-destructive focus:text-destructive"
+                                            >
+                                            Eliminar
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </div>
+                                </li>
+                            ))}
+                            </ul>
+                        </div>
+                    ))
+                ) : (
+                    <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-12 text-center text-muted-foreground">
                         <CalendarIcon className="mb-2 h-10 w-10" />
-                        <p>No hay eventos programados para este día.</p>
-                      </div>
-                    )}
-                  </div>
+                        <p>No hay eventos programados para esta iglesia.</p>
+                    </div>
+                )}
                 </div>
-              </div>
             </CardContent>
           </Card>
         ) : (
