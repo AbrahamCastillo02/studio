@@ -1,14 +1,89 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import MemberTable from '@/components/member-table';
 import { getDirectoryData } from '@/lib/data';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import CreateChurchForm from '@/components/create-church-form';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import type { MemberWithDetails, Family, Church } from '@/lib/definitions';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default async function MembersPage() {
-  const { members, families, churches } = await getDirectoryData();
+export default function MembersPage() {
+  const [data, setData] = useState<{ members: MemberWithDetails[], families: Family[], churches: Church[] } | null>(null);
+  const [selectedChurch, setSelectedChurch] = useState<Church | null>(null);
+  const [showAddChurch, setShowAddChurch] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const directoryData = await getDirectoryData();
+        setData(directoryData);
+        if (directoryData.churches.length > 0) {
+          setSelectedChurch(directoryData.churches[0]);
+        } else {
+          setShowAddChurch(true); // If no churches, show add form
+        }
+      } catch (error) {
+        console.error("Failed to fetch directory data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchData();
+  }, []);
+
+  const handleChurchSelect = (church: Church) => {
+    setSelectedChurch(church);
+    setShowAddChurch(false);
+  };
+
+  const handleAddChurchClick = () => {
+    setSelectedChurch(null);
+    setShowAddChurch(true);
+  }
+
+  if (isLoading) {
+    return (
+        <div className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">
+            <div className="flex items-center">
+                <div>
+                    <Skeleton className="h-9 w-48" />
+                    <Skeleton className="mt-2 h-5 w-72" />
+                </div>
+                <div className="ml-auto flex items-center gap-2">
+                    <Skeleton className="h-10 w-44" />
+                    <Skeleton className="h-10 w-36" />
+                </div>
+            </div>
+            <Card>
+                <CardHeader>
+                    <Skeleton className="h-6 w-1/4" />
+                    <Skeleton className="h-4 w-2/5" />
+                    <Skeleton className="mt-2 h-10 w-[300px]" />
+                </CardHeader>
+                <CardContent>
+                    <Skeleton className="h-64 w-full" />
+                </CardContent>
+            </Card>
+        </div>
+    );
+  }
+
+  if (!data) {
+      return (
+        <div className="flex flex-1 items-center justify-center p-4">
+            <p>Error al cargar los datos de los miembros.</p>
+        </div>
+      )
+  }
+
+  const { members, families, churches } = data;
+  const churchMembers = selectedChurch ? members.filter(m => m.churchId === selectedChurch.id) : [];
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">
@@ -18,43 +93,66 @@ export default async function MembersPage() {
           <p className="text-muted-foreground">Gestiona y conecta con tu congregación por iglesia.</p>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <Button asChild>
-            <Link href="/members/new">
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Añadir Miembro
-            </Link>
-          </Button>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline">
+                        {selectedChurch ? selectedChurch.name : 'Selecciona la Iglesia'}
+                        <ChevronDown className="ml-2 h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Iglesias</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {churches.map((church) => (
+                        <DropdownMenuItem key={church.id} onSelect={() => handleChurchSelect(church)}>
+                            {church.name}
+                        </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={handleAddChurchClick}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Añadir Iglesia
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Button asChild>
+                <Link href="/members/new">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Añadir Miembro
+                </Link>
+            </Button>
         </div>
       </div>
-      <Tabs defaultValue={churches[0]?.id || 'add-church'} className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-            <TabsList>
-                {churches.map((church) => (
-                    <TabsTrigger key={church.id} value={church.id}>{church.name}</TabsTrigger>
-                ))}
-                <TabsTrigger value="add-church">Añadir Iglesia</TabsTrigger>
-            </TabsList>
+      
+      {selectedChurch && !showAddChurch && (
+        <MemberTable members={churchMembers} families={families} />
+      )}
+
+      {showAddChurch && (
+          <Card className="max-w-md">
+            <CardHeader>
+                <CardTitle>Añadir Nueva Iglesia</CardTitle>
+                <CardDescription>Añade una nueva ubicación de iglesia al directorio.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <CreateChurchForm />
+            </CardContent>
+          </Card>
+      )}
+
+      {!selectedChurch && !showAddChurch && (
+        <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm">
+            <div className="flex flex-col items-center gap-1 text-center">
+                <h3 className="text-2xl font-bold tracking-tight">
+                    {churches.length > 0 ? 'No has seleccionado una iglesia' : 'No hay iglesias'}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                    {churches.length > 0 ? 'Selecciona una iglesia del menú para ver sus miembros.' : 'Empieza por añadir una iglesia.'}
+                </p>
+            </div>
         </div>
-        {churches.map((church) => {
-            const churchMembers = members.filter(m => m.churchId === church.id);
-            return (
-                <TabsContent key={church.id} value={church.id}>
-                    <MemberTable members={churchMembers} families={families} />
-                </TabsContent>
-            )
-        })}
-        <TabsContent value="add-church">
-            <Card className="max-w-md">
-                <CardHeader>
-                    <CardTitle>Añadir Nueva Iglesia</CardTitle>
-                    <CardDescription>Añade una nueva ubicación de iglesia al directorio.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <CreateChurchForm />
-                </CardContent>
-            </Card>
-        </TabsContent>
-      </Tabs>
+      )}
     </div>
   );
 }
