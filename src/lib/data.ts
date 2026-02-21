@@ -5,7 +5,7 @@ let members: Member[] = [
   {
     id: '1',
     name: 'Leonor Vance',
-    email: 'eleanor.v@church.com',
+    email: 'eleanor.v@centro.com',
     phone: '555-0101',
     address: 'Calle de la Gracia 123, Villafé, 12345',
     joinDate: '2023-03-15T00:00:00.000Z',
@@ -16,7 +16,7 @@ let members: Member[] = [
   {
     id: '2',
     name: 'Samuel Ríos',
-    email: 'samuel.r@church.com',
+    email: 'samuel.r@centro.com',
     phone: '555-0102',
     address: 'Camino de la Redención 456, Villafé, 12345',
     joinDate: '2023-05-20T00:00:00.000Z',
@@ -27,7 +27,7 @@ let members: Member[] = [
   {
     id: '3',
     name: 'Inés Molinero',
-    email: 'agnes.m@church.com',
+    email: 'agnes.m@centro.com',
     phone: '555-0103',
     address: 'Calle del Espíritu 789, Villafé, 12345',
     joinDate: '2022-11-10T00:00:00.000Z',
@@ -38,7 +38,7 @@ let members: Member[] = [
   {
     id: '4',
     name: 'Leo Chen',
-    email: 'leo.c@church.com',
+    email: 'leo.c@centro.com',
     phone: '555-0104',
     address: 'Avenida de la Visión 101, Villafé, 12345',
     joinDate: '2024-01-05T00:00:00.000Z',
@@ -48,7 +48,7 @@ let members: Member[] = [
   {
     id: '5',
     name: 'Isabela García',
-    email: 'isabella.g@church.com',
+    email: 'isabella.g@centro.com',
     phone: '555-0105',
     address: 'Círculo de la Esperanza 212, Villafé, 12345',
     joinDate: '2023-09-01T00:00:00.000Z',
@@ -59,7 +59,7 @@ let members: Member[] = [
   {
     id: '6',
     name: 'Arturo Pendelton',
-    email: 'arthur.p@church.com',
+    email: 'arthur.p@centro.com',
     phone: '555-0106',
     address: 'Patio del Pacto 333, Villafé, 12345',
     joinDate: '2021-07-22T00:00:00.000Z',

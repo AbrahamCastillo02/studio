@@ -4,8 +4,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { DashboardLayout } from '@/components/dashboard-layout';
 
 export const metadata: Metadata = {
-  title: 'Conexión Congregación',
-  description: 'Un panel para gestionar los miembros de la iglesia.',
+  title: 'Centro de Restauracion Mundial',
+  description: 'Un panel para gestionar los miembros del centro.',
 };
 
 export default function RootLayout({

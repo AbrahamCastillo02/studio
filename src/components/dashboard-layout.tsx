@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   // In a real app, you'd fetch the user from a session
-  const user = { name: 'Usuario Administrador', email: 'admin@iglesia.com' };
+  const user = { name: 'Usuario Administrador', email: 'admin@centro.com' };
 
   return (
     <SidebarProvider>
@@ -19,8 +19,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3">
              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-8 w-8 text-primary"><path d="m2 21 8-10-m0 0 8 10-m-8-10V3l-4 4 4 4-m0-8 4 4-4 4"/></svg>
             <div className="flex flex-col">
-              <span className="font-headline text-xl font-semibold tracking-tight">Congregation</span>
-              <span className="font-headline text-xl -mt-2">Connect</span>
+              <span className="font-headline text-xl font-semibold tracking-tight">Centro de Restauración</span>
+              <span className="font-headline text-xl -mt-2">Mundial</span>
             </div>
           </div>
         </SidebarHeader>

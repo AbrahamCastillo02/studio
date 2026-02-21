@@ -12,9 +12,9 @@ import {z} from 'genkit';
 
 // Input Schema
 const GenerateWelcomeMessageInputSchema = z.object({
-  memberName: z.string().describe("El nombre completo del nuevo miembro de la iglesia."),
-  joinDate: z.string().describe("La fecha en que el miembro se unió a la iglesia, p. ej., '15 de enero de 2024'."),
-  churchName: z.string().describe("El nombre de la iglesia."),
+  memberName: z.string().describe("El nombre completo del nuevo miembro del centro."),
+  joinDate: z.string().describe("La fecha en que el miembro se unió al centro, p. ej., '15 de enero de 2024'."),
+  churchName: z.string().describe("El nombre del centro."),
   customMessageElements: z.string().optional().describe("Cualquier detalle personalizado adicional o elementos a incluir en el mensaje."),
   templateStyle: z.enum(['cálido', 'formal', 'breve']).describe("El tono y estilo deseado para el mensaje de bienvenida.")
 });
@@ -31,10 +31,10 @@ const generateWelcomeMessagePrompt = ai.definePrompt({
   name: 'generateWelcomeMessagePrompt',
   input: {schema: GenerateWelcomeMessageInputSchema},
   output: {schema: GenerateWelcomeMessageOutputSchema},
-  prompt: `Eres un asistente de IA diseñado para ayudar a los administradores de la iglesia a generar mensajes de bienvenida cálidos y personalizados para los nuevos miembros.
+  prompt: `Eres un asistente de IA diseñado para ayudar a los administradores del centro a generar mensajes de bienvenida cálidos y personalizados para los nuevos miembros.
 Tu objetivo es crear un mensaje amigable, acogedor y consistente que refleje el espíritu de bienvenida de {{churchName}}.
 
-Genera un mensaje de bienvenida para un nuevo miembro llamado {{{memberName}}} que se unió a la iglesia el {{{joinDate}}}.
+Genera un mensaje de bienvenida para un nuevo miembro llamado {{{memberName}}} que se unió al centro el {{{joinDate}}}.
 
 Considera los siguientes detalles para la personalización:
 {{#if customMessageElements}}
@@ -43,8 +43,8 @@ Detalles adicionales: {{{customMessageElements}}}
 
 El mensaje debe adoptar un tono {{{templateStyle}}}.
 
-Comienza el mensaje con un cálido saludo y dales la bienvenida oficialmente a la familia de la iglesia.
-Menciona el nombre de la iglesia.
+Comienza el mensaje con un cálido saludo y dales la bienvenida oficialmente a la familia del centro.
+Menciona el nombre del centro.
 Anímalos a involucrarse y a sentirse como en casa.
 Termina con una cálida despedida.
 El mensaje debe ser profesional pero sincero.
