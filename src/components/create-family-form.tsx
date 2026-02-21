@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTransition, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ export default function CreateFamilyForm() {
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
     const formRef = useRef<HTMLFormElement>(null);
+    const router = useRouter();
     
     const form = useForm<FamilyFormData>({
         resolver: zodResolver(familySchema),
@@ -35,6 +37,7 @@ export default function CreateFamilyForm() {
             if (result.success) {
                 toast({ title: "Familia Creada", description: `La familia ${data.name} ha sido añadida.` });
                 form.reset();
+                router.refresh();
             } else {
                 toast({ variant: 'destructive', title: "Error", description: result.message });
             }

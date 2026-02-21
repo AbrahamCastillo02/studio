@@ -137,6 +137,7 @@ export async function createFamily(formData: FormData): Promise<ActionResponse> 
     try {
         addFamilyData(newFamily);
         revalidatePath('/families');
+        revalidatePath('/members');
         return { success: true, message: "Familia creada con éxito." };
     } catch (e) {
         return { success: false, message: "Error al crear la familia." };
