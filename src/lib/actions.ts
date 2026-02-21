@@ -12,6 +12,7 @@ const MemberSchema = z.object({
     phone: z.string().min(5, { message: "Por favor, introduce un número de teléfono válido." }),
     address: z.string().min(5, { message: "Por favor, introduce una dirección válida." }),
     joinDate: z.string(),
+    birthDate: z.string(),
     familyId: z.string().optional(),
     churchId: z.string({ required_error: "La iglesia es obligatoria." }).min(1, "Debes seleccionar una iglesia."),
 });
@@ -31,6 +32,7 @@ export async function createMember(formData: FormData): Promise<ActionResponse> 
         phone: formData.get("phone"),
         address: formData.get("address"),
         joinDate: formData.get("joinDate"),
+        birthDate: formData.get("birthDate"),
         familyId: formData.get("familyId"),
         churchId: formData.get("churchId"),
     });
@@ -66,6 +68,7 @@ export async function updateMember(id: string, formData: FormData): Promise<Acti
         phone: formData.get("phone"),
         address: formData.get("address"),
         joinDate: formData.get("joinDate"),
+        birthDate: formData.get("birthDate"),
         familyId: formData.get("familyId") || undefined,
         churchId: formData.get("churchId"),
     });

@@ -119,6 +119,7 @@ export default function MemberTable({ members, families }: { members: MemberWith
               <TableHead>Nombre</TableHead>
               <TableHead className="hidden md:table-cell">Familia</TableHead>
               <TableHead className="hidden lg:table-cell">Fecha de Ingreso</TableHead>
+              <TableHead className="hidden lg:table-cell">Fecha de Nacimiento</TableHead>
               <TableHead>Contacto</TableHead>
               <TableHead>
                 <span className="sr-only">Acciones</span>
@@ -145,6 +146,9 @@ export default function MemberTable({ members, families }: { members: MemberWith
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">
                     {format(new Date(member.joinDate), 'd MMMM, yyyy', { locale: es })}
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell">
+                    {format(new Date(member.birthDate), 'd MMMM, yyyy', { locale: es })}
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col text-sm">
@@ -183,7 +187,7 @@ export default function MemberTable({ members, families }: { members: MemberWith
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center">
+                <TableCell colSpan={7} className="h-24 text-center">
                   No se encontraron miembros.
                 </TableCell>
               </TableRow>

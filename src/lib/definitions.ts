@@ -10,6 +10,7 @@ export type Member = {
   phone: string;
   address: string;
   joinDate: string;
+  birthDate: string;
   familyId?: string;
   churchId: string;
   avatarUrl: string;

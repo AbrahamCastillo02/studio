@@ -27,6 +27,7 @@ const formSchema = z.object({
   phone: z.string().min(5, 'Por favor, introduce un número de teléfono válido.'),
   address: z.string().min(5, 'Por favor, introduce una dirección válida.'),
   joinDate: z.date({ required_error: 'La fecha de ingreso es obligatoria.' }),
+  birthDate: z.date({ required_error: 'La fecha de nacimiento es obligatoria.' }),
   familyId: z.string().optional(),
   churchId: z.string({ required_error: "La iglesia es obligatoria." }).min(1, "Debes seleccionar una iglesia."),
 });
@@ -47,13 +48,14 @@ export default function MemberForm({ member, families, churches }: MemberFormPro
   const form = useForm<MemberFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: member
-      ? { ...member, joinDate: new Date(member.joinDate) }
+      ? { ...member, joinDate: new Date(member.joinDate), birthDate: new Date(member.birthDate) }
       : {
           name: '',
           email: '',
           phone: '',
           address: '',
           joinDate: new Date(),
+          birthDate: new Date(),
           familyId: '',
           churchId: '',
         },
@@ -66,6 +68,7 @@ export default function MemberForm({ member, families, churches }: MemberFormPro
     formData.append('phone', data.phone);
     formData.append('address', data.address);
     formData.append('joinDate', data.joinDate.toISOString());
+    formData.append('birthDate', data.birthDate.toISOString());
     if (data.familyId) {
       formData.append('familyId', data.familyId);
     }
@@ -157,6 +160,39 @@ export default function MemberForm({ member, families, churches }: MemberFormPro
               />
             </div>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="birthDate"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>Fecha de Nacimiento</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant={'outline'}
+                            className={cn('pl-3 text-left font-normal', !field.value && 'text-muted-foreground')}
+                          >
+                            {field.value ? format(field.value, 'PPP', { locale: es }) : <span>Elige una fecha</span>}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          locale={es}
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="joinDate"
