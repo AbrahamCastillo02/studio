@@ -156,3 +156,19 @@ export function addChurchData(newChurch: Church) {
 export function addTransactionData(newTransaction: Transaction) {
   transactions.unshift(newTransaction);
 }
+
+export const getTransactionById = cache(async (id: string): Promise<Transaction | undefined> => {
+    await delay(10);
+    return transactions.find(t => t.id === id);
+});
+
+export function updateTransactionData(updatedTransaction: Transaction) {
+  const index = transactions.findIndex(t => t.id === updatedTransaction.id);
+  if (index !== -1) {
+    transactions[index] = updatedTransaction;
+  }
+}
+
+export function deleteTransactionData(id: string) {
+  transactions = transactions.filter(t => t.id !== id);
+}

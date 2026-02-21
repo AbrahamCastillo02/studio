@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { addMemberData, updateMemberData, deleteMemberData, getMemberById, addChurchData, addTransactionData } from "./data";
+import { addMemberData, updateMemberData, deleteMemberData, getMemberById, addChurchData, addTransactionData, updateTransactionData, deleteTransactionData } from "./data";
 import { Member, Church, memberStatuses, type Transaction, transactionTypes, transactionCategories } from "./definitions";
 
 const MemberSchema = z.object({
@@ -157,6 +157,7 @@ const TransactionSchema = z.object({
 });
 
 const CreateTransactionSchema = TransactionSchema.omit({ id: true });
+const UpdateTransactionSchema = CreateTransactionSchema;
 
 export async function createTransaction(churchId: string, formData: FormData): Promise<ActionResponse> {
     const validatedFields = CreateTransactionSchema.safeParse({
@@ -187,5 +188,47 @@ export async function createTransaction(churchId: string, formData: FormData): P
         return { success: true, message: "Transacción añadida con éxito." };
     } catch (e) {
         return { success: false, message: "Error al añadir la transacción." };
+    }
+}
+
+export async function updateTransaction(id: string, formData: FormData): Promise<ActionResponse> {
+    const validatedFields = UpdateTransactionSchema.safeParse({
+        date: formData.get("date"),
+        description: formData.get("description"),
+        amount: formData.get("amount"),
+        type: formData.get("type"),
+        category: formData.get("category"),
+        churchId: formData.get("churchId"),
+    });
+
+    if (!validatedFields.success) {
+        const firstError = Object.values(validatedFields.error.flatten().fieldErrors)[0]?.[0];
+        return {
+            success: false,
+            message: firstError || "Datos inválidos. Por favor revisa el formulario.",
+        };
+    }
+    
+    const updatedTransaction: Transaction = {
+        id,
+        ...validatedFields.data,
+    };
+
+    try {
+        updateTransactionData(updatedTransaction);
+        revalidatePath('/finances');
+        return { success: true, message: "Transacción actualizada con éxito." };
+    } catch (e) {
+        return { success: false, message: "Error al actualizar la transacción." };
+    }
+}
+
+export async function deleteTransaction(id: string): Promise<ActionResponse> {
+    try {
+        deleteTransactionData(id);
+        revalidatePath('/finances');
+        return { success: true, message: "Transacción eliminada con éxito." };
+    } catch (e) {
+        return { success: false, message: "Error al eliminar la transacción." };
     }
 }

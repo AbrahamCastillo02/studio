@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { DollarSign, ArrowUpCircle, ArrowDownCircle, Landmark, Building, Calendar as CalendarIcon, Wallet, PlusCircle } from 'lucide-react';
+import { useState, useEffect, useMemo, useCallback, useTransition } from 'react';
+import { DollarSign, ArrowUpCircle, ArrowDownCircle, Landmark, Building, Calendar as CalendarIcon, Wallet, PlusCircle, MoreHorizontal } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -9,14 +9,18 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Badge } from '@/components/ui/badge';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from '@/components/ui/chart';
 import { PieChart, Pie, Cell } from 'recharts';
 
 import { getChurches, getTransactions } from '@/lib/data';
+import { deleteTransaction } from '@/lib/actions';
 import type { Church, Transaction } from '@/lib/definitions';
 import AddTransactionForm from '@/components/add-transaction-form';
+import EditTransactionForm from '@/components/edit-transaction-form';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
 export default function FinancesPage() {
@@ -25,10 +29,17 @@ export default function FinancesPage() {
   const [selectedChurch, setSelectedChurch] = useState<Church | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isAddTxOpen, setIsAddTxOpen] = useState(false);
+  const [isEditTxOpen, setIsEditTxOpen] = useState(false);
+  const [transactionToEdit, setTransactionToEdit] = useState<Transaction | null>(null);
+  const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
+  const [transactionToDelete, setTransactionToDelete] = useState<Transaction | null>(null);
+  const [isDeletePending, startDeleteTransition] = useTransition();
+  const { toast } = useToast();
   const [dataVersion, setDataVersion] = useState(0);
 
   useEffect(() => {
     async function fetchData() {
+      setIsLoading(true);
       try {
         const [churchData, transactionData] = await Promise.all([
           getChurches(),
@@ -52,6 +63,45 @@ export default function FinancesPage() {
     setIsAddTxOpen(false);
     setDataVersion(v => v + 1);
   }, []);
+
+  const handleTransactionEdited = useCallback(() => {
+    setIsEditTxOpen(false);
+    setTransactionToEdit(null);
+    setDataVersion(v => v + 1);
+  }, []);
+
+  const openEditDialog = (transaction: Transaction) => {
+    setTransactionToEdit(transaction);
+    setIsEditTxOpen(true);
+  };
+
+  const openDeleteAlert = (transaction: Transaction) => {
+    setTransactionToDelete(transaction);
+    setIsDeleteAlertOpen(true);
+  };
+
+  const handleDeleteTransaction = () => {
+    if (!transactionToDelete) return;
+
+    startDeleteTransition(async () => {
+        const result = await deleteTransaction(transactionToDelete.id);
+        if (result.success) {
+            toast({
+                title: "Transacción Eliminada",
+                description: result.message,
+            });
+            setDataVersion(v => v + 1);
+            setIsDeleteAlertOpen(false);
+            setTransactionToDelete(null);
+        } else {
+            toast({
+                variant: 'destructive',
+                title: 'Ocurrió un error',
+                description: result.message,
+            });
+        }
+    });
+  };
 
   const churchTransactions = useMemo(() => {
     if (!selectedChurch) return [];
@@ -192,6 +242,7 @@ export default function FinancesPage() {
                                     <TableHead>Descripción</TableHead>
                                     <TableHead>Categoría</TableHead>
                                     <TableHead className="text-right">Monto</TableHead>
+                                    <TableHead><span className="sr-only">Acciones</span></TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -202,6 +253,25 @@ export default function FinancesPage() {
                                         <TableCell><Badge variant="outline">{tx.category}</Badge></TableCell>
                                         <TableCell className={cn("text-right font-mono", tx.type === 'Ingreso' ? 'text-green-600' : 'text-red-600')}>
                                             {tx.type === 'Ingreso' ? '+' : '-'}{formatCurrency(tx.amount)}
+                                        </TableCell>
+                                        <TableCell>
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button size="icon" variant="ghost">
+                                                        <MoreHorizontal className="h-4 w-4" />
+                                                        <span className="sr-only">Abrir menú</span>
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="end">
+                                                    <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                                                    <DropdownMenuItem onSelect={() => openEditDialog(tx)}>
+                                                        Editar
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem onSelect={() => openDeleteAlert(tx)} className="text-destructive focus:text-destructive">
+                                                        Eliminar
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -260,6 +330,35 @@ export default function FinancesPage() {
                     <AddTransactionForm church={selectedChurch} onFinished={handleTransactionAdded} />
                 </DialogContent>
             </Dialog>
+            <Dialog open={isEditTxOpen} onOpenChange={setIsEditTxOpen}>
+                {transactionToEdit && (
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Editar Transacción</DialogTitle>
+                            <DialogDescription>
+                                Actualiza los detalles de la transacción.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <EditTransactionForm transaction={transactionToEdit} onFinished={handleTransactionEdited} />
+                    </DialogContent>
+                )}
+            </Dialog>
+            <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Esta acción no se puede deshacer. Esto eliminará permanentemente la transacción.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDeleteTransaction} disabled={isDeletePending}>
+                        {isDeletePending ? 'Eliminando...' : 'Eliminar'}
+                    </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </>
       ) : (
         <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm p-12">
