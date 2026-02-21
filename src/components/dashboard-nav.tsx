@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Users, Landmark } from 'lucide-react';
+import { Users, Banknote } from 'lucide-react';
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 
 const navItems = [
   { href: '/', label: 'Miembros', icon: Users },
-  { href: '/finances', label: 'Finanzas', icon: Landmark },
+  { href: '/finances', label: 'Finanzas', icon: Banknote },
 ];
 
 export function DashboardNav() {

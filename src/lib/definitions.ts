@@ -39,3 +39,30 @@ export type Member = {
 export type MemberWithDetails = Member & {
   church: Church;
 };
+
+export const transactionTypes = ['Ingreso', 'Egreso'] as const;
+export type TransactionType = (typeof transactionTypes)[number];
+
+export const transactionCategories = [
+    'Diezmos y Ofrendas',
+    'Ofrendas Especiales',
+    'Fondo de Construcción',
+    'Eventos Especiales',
+    'Gastos Operativos',
+    'Servicios Públicos',
+    'Alquiler',
+    'Misiones',
+    'Ayuda Social',
+    'Otros',
+] as const;
+export type TransactionCategory = (typeof transactionCategories)[number];
+
+export type Transaction = {
+  id: string;
+  date: string;
+  description: string;
+  amount: number;
+  type: TransactionType;
+  category: TransactionCategory;
+  churchId: string;
+};

@@ -2,8 +2,8 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { addMemberData, updateMemberData, deleteMemberData, getMemberById, addChurchData } from "./data";
-import { Member, Church, memberStatuses } from "./definitions";
+import { addMemberData, updateMemberData, deleteMemberData, getMemberById, addChurchData, addTransactionData } from "./data";
+import { Member, Church, memberStatuses, type Transaction, transactionTypes, transactionCategories } from "./definitions";
 
 const MemberSchema = z.object({
     id: z.string(),
@@ -143,5 +143,49 @@ export async function createChurch(formData: FormData): Promise<ActionResponse> 
         return { success: true, message: "Iglesia creada con éxito." };
     } catch (e) {
         return { success: false, message: "Error al crear la iglesia." };
+    }
+}
+
+const TransactionSchema = z.object({
+    id: z.string(),
+    date: z.string(),
+    description: z.string().min(3, { message: "La descripción debe tener al menos 3 caracteres." }),
+    amount: z.coerce.number().positive({ message: "El monto debe ser un número positivo."}),
+    type: z.enum(transactionTypes),
+    category: z.enum(transactionCategories),
+    churchId: z.string().min(1, "Debe seleccionar una iglesia."),
+});
+
+const CreateTransactionSchema = TransactionSchema.omit({ id: true });
+
+export async function createTransaction(churchId: string, formData: FormData): Promise<ActionResponse> {
+    const validatedFields = CreateTransactionSchema.safeParse({
+        date: formData.get("date"),
+        description: formData.get("description"),
+        amount: formData.get("amount"),
+        type: formData.get("type"),
+        category: formData.get("category"),
+        churchId: churchId,
+    });
+
+    if (!validatedFields.success) {
+        const firstError = Object.values(validatedFields.error.flatten().fieldErrors)[0]?.[0];
+        return {
+            success: false,
+            message: firstError || "Datos inválidos. Por favor revisa el formulario.",
+        };
+    }
+    
+    const newTransaction: Transaction = {
+        id: `txn-${crypto.randomUUID()}`,
+        ...validatedFields.data,
+    };
+
+    try {
+        addTransactionData(newTransaction);
+        revalidatePath('/finances');
+        return { success: true, message: "Transacción añadida con éxito." };
+    } catch (e) {
+        return { success: false, message: "Error al añadir la transacción." };
     }
 }

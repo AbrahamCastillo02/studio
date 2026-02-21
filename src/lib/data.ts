@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { Member, MemberWithDetails, Church } from './definitions';
+import { Member, MemberWithDetails, Church, Transaction } from './definitions';
 
 // In-memory store
 let churches: Church[] = [
@@ -94,6 +94,17 @@ let members: Member[] = [
   },
 ];
 
+let transactions: Transaction[] = [
+  { id: 'txn1', churchId: 'church1', date: '2024-07-15T00:00:00.000Z', description: 'Ofrenda Dominical', amount: 1250.50, type: 'Ingreso', category: 'Diezmos y Ofrendas' },
+  { id: 'txn2', churchId: 'church1', date: '2024-07-14T00:00:00.000Z', description: 'Pago de servicio eléctrico', amount: 150.00, type: 'Egreso', category: 'Servicios Públicos' },
+  { id: 'txn3', churchId: 'church2', date: '2024-07-13T00:00:00.000Z', description: 'Siembra para el nuevo templo', amount: 500.00, type: 'Ingreso', category: 'Fondo de Construcción' },
+  { id: 'txn4', churchId: 'church1', date: '2024-07-12T00:00:00.000Z', description: 'Alquiler del local', amount: 800.00, type: 'Egreso', category: 'Alquiler' },
+  { id: 'txn5', churchId: 'church3', date: '2024-07-15T00:00:00.000Z', description: 'Ofrenda de Misiones', amount: 300.00, type: 'Ingreso', category: 'Misiones' },
+  { id: 'txn6', churchId: 'church4', date: '2024-07-10T00:00:00.000Z', description: 'Compra de sillas', amount: 1200.00, type: 'Egreso', category: 'Gastos Operativos' },
+  { id: 'txn7', churchId: 'church1', date: '2024-07-18T00:00:00.000Z', description: 'Ofrenda para evento juvenil', amount: 450.00, type: 'Ingreso', category: 'Eventos Especiales' },
+  { id: 'txn8', churchId: 'church1', date: '2024-07-19T00:00:00.000Z', description: 'Gastos de sonido para evento', amount: 200.00, type: 'Egreso', category: 'Eventos Especiales' },
+];
+
 // Simulate API latency
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -116,6 +127,11 @@ export const getChurches = cache(async (): Promise<Church[]> => {
     return churches;
 });
 
+export const getTransactions = cache(async (): Promise<Transaction[]> => {
+    await delay(50);
+    return transactions;
+});
+
 // These functions mutate the in-memory store.
 // In a real app, they would be database calls.
 export function updateMemberData(updatedMember: Member) {
@@ -135,4 +151,8 @@ export function deleteMemberData(id: string) {
 
 export function addChurchData(newChurch: Church) {
     churches.push(newChurch);
+}
+
+export function addTransactionData(newTransaction: Transaction) {
+  transactions.unshift(newTransaction);
 }
