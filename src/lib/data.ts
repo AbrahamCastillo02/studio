@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { Member, Family, MemberWithDetails, Church } from './definitions';
+import { Member, MemberWithDetails, Church } from './definitions';
 
 // In-memory store
 let churches: Church[] = [
@@ -18,11 +18,12 @@ let members: Member[] = [
     address: 'Calle de la Gracia 123, Villafé, 12345',
     joinDate: '2023-03-15T00:00:00.000Z',
     birthDate: '1985-06-20T00:00:00.000Z',
-    familyId: 'fam1',
     churchId: 'church1',
     avatarUrl: 'https://picsum.photos/seed/avatar1/200/200',
     avatarHint: 'woman portrait',
     status: 'Lideres Restauradores',
+    contactPersonName: 'Samuel Ríos',
+    contactPersonEmail: 'samuel.r@centro.com'
   },
   {
     id: '2',
@@ -32,7 +33,6 @@ let members: Member[] = [
     address: 'Camino de la Redención 456, Villafé, 12345',
     joinDate: '2023-05-20T00:00:00.000Z',
     birthDate: '1990-11-30T00:00:00.000Z',
-    familyId: 'fam1',
     churchId: 'church2',
     avatarUrl: 'https://picsum.photos/seed/avatar2/200/200',
     avatarHint: 'man portrait',
@@ -46,11 +46,12 @@ let members: Member[] = [
     address: 'Calle del Espíritu 789, Villafé, 12345',
     joinDate: '2022-11-10T00:00:00.000Z',
     birthDate: '1962-02-14T00:00:00.000Z',
-    familyId: 'fam2',
     churchId: 'church3',
     avatarUrl: 'https://picsum.photos/seed/avatar3/200/200',
     avatarHint: 'elderly woman',
     status: 'Intercesor',
+    contactPersonName: 'Arturo Pendelton',
+    contactPersonEmail: 'arthur.p@centro.com'
   },
   {
     id: '4',
@@ -73,7 +74,6 @@ let members: Member[] = [
     address: 'Círculo de la Esperanza 212, Villafé, 12345',
     joinDate: '2023-09-01T00:00:00.000Z',
     birthDate: '1995-04-12T00:00:00.000Z',
-    familyId: 'fam3',
     churchId: 'church1',
     avatarUrl: 'https://picsum.photos/seed/avatar5/200/200',
     avatarHint: 'woman portrait',
@@ -87,7 +87,6 @@ let members: Member[] = [
     address: 'Patio del Pacto 333, Villafé, 12345',
     joinDate: '2021-07-22T00:00:00.000Z',
     birthDate: '1958-09-25T00:00:00.000Z',
-    familyId: 'fam2',
     churchId: 'church2',
     avatarUrl: 'https://picsum.photos/seed/avatar6/200/200',
     avatarHint: 'elderly man',
@@ -95,33 +94,21 @@ let members: Member[] = [
   },
 ];
 
-let families: Family[] = [
-  { id: 'fam1', name: 'Familia Vance-Ríos' },
-  { id: 'fam2', name: 'Familia Molinero-Pendelton' },
-  { id: 'fam3', name: 'Familia García' },
-];
-
 // Simulate API latency
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-export const getDirectoryData = cache(async (): Promise<{ members: MemberWithDetails[], families: Family[], churches: Church[] }> => {
+export const getDirectoryData = cache(async (): Promise<{ members: MemberWithDetails[], churches: Church[] }> => {
   await delay(50);
   const membersWithDetails = members.map(member => {
-    const family = families.find(f => f.id === member.familyId);
     const church = churches.find(c => c.id === member.churchId)!;
-    return { ...member, family, church };
+    return { ...member, church };
   });
-  return { members: membersWithDetails, families, churches };
+  return { members: membersWithDetails, churches };
 });
 
 export const getMemberById = cache(async (id: string): Promise<Member | undefined> => {
     await delay(50);
     return members.find(m => m.id === id);
-});
-
-export const getFamilies = cache(async (): Promise<Family[]> => {
-    await delay(50);
-    return families;
 });
 
 export const getChurches = cache(async (): Promise<Church[]> => {
@@ -144,10 +131,6 @@ export function addMemberData(newMember: Member) {
 
 export function deleteMemberData(id: string) {
   members = members.filter(m => m.id !== id);
-}
-
-export function addFamilyData(newFamily: Family) {
-    families.push(newFamily);
 }
 
 export function addChurchData(newChurch: Church) {

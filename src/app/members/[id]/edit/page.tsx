@@ -1,12 +1,11 @@
 import { notFound } from "next/navigation";
-import { getMemberById, getFamilies, getChurches } from "@/lib/data";
+import { getMemberById, getChurches } from "@/lib/data";
 import MemberForm from "@/components/member-form";
 
 export default async function EditMemberPage({ params }: { params: { id: string } }) {
     const { id } = params;
-    const [member, families, churches] = await Promise.all([
+    const [member, churches] = await Promise.all([
         getMemberById(id),
-        getFamilies(),
         getChurches(),
     ]);
 
@@ -20,7 +19,7 @@ export default async function EditMemberPage({ params }: { params: { id: string 
                 <h1 className="font-headline text-3xl font-semibold tracking-tight">Editar Perfil</h1>
                 <p className="text-muted-foreground">Actualiza los detalles de {member.name}.</p>
             </div>
-            <MemberForm member={member} families={families} churches={churches} />
+            <MemberForm member={member} churches={churches} />
         </div>
     );
 }

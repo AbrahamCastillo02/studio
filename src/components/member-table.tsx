@@ -38,12 +38,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import type { MemberWithDetails, Family } from '@/lib/definitions';
+import type { MemberWithDetails } from '@/lib/definitions';
 import { deleteMember } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { WelcomeMessageGenerator } from './welcome-message-generator';
 
-export default function MemberTable({ members, families }: { members: MemberWithDetails[]; families: Family[] }) {
+export default function MemberTable({ members }: { members: MemberWithDetails[] }) {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
   const [memberToDelete, setMemberToDelete] = React.useState<MemberWithDetails | null>(null);
@@ -58,7 +58,6 @@ export default function MemberTable({ members, families }: { members: MemberWith
     return members.filter((member) =>
       member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       member.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (member.family && member.family.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
       member.status.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [members, searchTerm]);
@@ -105,7 +104,7 @@ export default function MemberTable({ members, families }: { members: MemberWith
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
-              placeholder="Buscar por nombre, email, familia o estatus..."
+              placeholder="Buscar por nombre, email o estatus..."
               className="w-full rounded-lg bg-background pl-8 md:w-[300px]"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -119,7 +118,7 @@ export default function MemberTable({ members, families }: { members: MemberWith
               <TableHead className="w-[80px]">Avatar</TableHead>
               <TableHead>Nombre</TableHead>
               <TableHead className="hidden md:table-cell">Estatus</TableHead>
-              <TableHead className="hidden md:table-cell">Familia</TableHead>
+              <TableHead className="hidden md:table-cell">Persona de Contacto</TableHead>
               <TableHead className="hidden lg:table-cell">Fecha de Ingreso</TableHead>
               <TableHead className="hidden lg:table-cell">Fecha de Nacimiento</TableHead>
               <TableHead>Contacto</TableHead>
@@ -143,10 +142,13 @@ export default function MemberTable({ members, families }: { members: MemberWith
                     <Badge variant="outline">{member.status}</Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
-                    {member.family ? (
-                        <Badge variant="secondary">{member.family.name}</Badge>
+                    {member.contactPersonName ? (
+                      <div className="flex flex-col text-sm">
+                          <span>{member.contactPersonName}</span>
+                          {member.contactPersonEmail && <span className="text-muted-foreground">{member.contactPersonEmail}</span>}
+                      </div>
                     ) : (
-                        <span className="text-muted-foreground">-</span>
+                      <span className="text-muted-foreground">-</span>
                     )}
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">

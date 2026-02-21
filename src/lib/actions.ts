@@ -2,8 +2,8 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { addMemberData, updateMemberData, deleteMemberData, addFamilyData, getMemberById, addChurchData } from "./data";
-import { Member, Family, Church, memberStatuses } from "./definitions";
+import { addMemberData, updateMemberData, deleteMemberData, getMemberById, addChurchData } from "./data";
+import { Member, Church, memberStatuses } from "./definitions";
 
 const MemberSchema = z.object({
     id: z.string(),
@@ -13,9 +13,10 @@ const MemberSchema = z.object({
     address: z.string().min(5, { message: "Por favor, introduce una dirección válida." }),
     joinDate: z.string(),
     birthDate: z.string(),
-    familyId: z.string().optional(),
     churchId: z.string({ required_error: "La iglesia es obligatoria." }).min(1, "Debes seleccionar una iglesia."),
     status: z.enum(memberStatuses, { required_error: "El estatus es obligatorio." }),
+    contactPersonName: z.string().optional(),
+    contactPersonEmail: z.string().optional(),
 });
 
 const CreateMemberSchema = MemberSchema.omit({ id: true });
@@ -34,7 +35,8 @@ export async function createMember(formData: FormData): Promise<ActionResponse> 
         address: formData.get("address"),
         joinDate: formData.get("joinDate"),
         birthDate: formData.get("birthDate"),
-        familyId: formData.get("familyId"),
+        contactPersonName: formData.get("contactPersonName"),
+        contactPersonEmail: formData.get("contactPersonEmail"),
         churchId: formData.get("churchId"),
         status: formData.get("status"),
     });
@@ -71,7 +73,8 @@ export async function updateMember(id: string, formData: FormData): Promise<Acti
         address: formData.get("address"),
         joinDate: formData.get("joinDate"),
         birthDate: formData.get("birthDate"),
-        familyId: formData.get("familyId") || undefined,
+        contactPersonName: formData.get("contactPersonName") || undefined,
+        contactPersonEmail: formData.get("contactPersonEmail") || undefined,
         churchId: formData.get("churchId"),
         status: formData.get("status"),
     });
@@ -89,6 +92,7 @@ export async function updateMember(id: string, formData: FormData): Promise<Acti
         // We need to fetch the existing member to preserve the avatar
         const existingMember = await getMemberById(id);
         const updatedMember: Member = {
+            ...existingMember,
             ...memberToUpdate,
             avatarUrl: existingMember?.avatarUrl || `https://picsum.photos/seed/${id}/200/200`,
             avatarHint: existingMember?.avatarHint || 'person portrait',
@@ -109,38 +113,6 @@ export async function deleteMember(id: string): Promise<ActionResponse> {
         return { success: true, message: "Miembro eliminado." };
     } catch (e) {
         return { success: false, message: "Error al eliminar el miembro." };
-    }
-}
-
-
-const FamilySchema = z.object({
-  name: z.string().min(3, { message: "El nombre de la familia debe tener al menos 3 caracteres." }),
-});
-
-export async function createFamily(formData: FormData): Promise<ActionResponse> {
-    const validatedFields = FamilySchema.safeParse({
-        name: formData.get("name"),
-    });
-
-    if (!validatedFields.success) {
-        return {
-            success: false,
-            message: validatedFields.error.flatten().fieldErrors.name?.[0] || "Datos inválidos",
-        };
-    }
-
-    const newFamily: Family = {
-        id: `fam-${crypto.randomUUID()}`,
-        name: validatedFields.data.name,
-    };
-
-    try {
-        addFamilyData(newFamily);
-        revalidatePath('/families');
-        revalidatePath('/');
-        return { success: true, message: "Familia creada con éxito." };
-    } catch (e) {
-        return { success: false, message: "Error al crear la familia." };
     }
 }
 

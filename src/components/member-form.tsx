@@ -19,7 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { createMember, updateMember } from '@/lib/actions';
 import { cn } from '@/lib/utils';
-import { memberStatuses, type Member, type Family, type Church } from '@/lib/definitions';
+import { memberStatuses, type Member, type Church } from '@/lib/definitions';
 
 const formSchema = z.object({
   name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres.'),
@@ -28,20 +28,20 @@ const formSchema = z.object({
   address: z.string().min(5, 'Por favor, introduce una dirección válida.'),
   joinDate: z.date({ required_error: 'La fecha de ingreso es obligatoria.' }),
   birthDate: z.date({ required_error: 'La fecha de nacimiento es obligatoria.' }),
-  familyId: z.string().optional(),
   churchId: z.string({ required_error: "La iglesia es obligatoria." }).min(1, "Debes seleccionar una iglesia."),
   status: z.enum(memberStatuses, { required_error: 'El estatus es obligatorio.' }),
+  contactPersonName: z.string().optional(),
+  contactPersonEmail: z.string().email({ message: 'Por favor, introduce un email de contacto válido.' }).optional().or(z.literal('')),
 });
 
 type MemberFormData = z.infer<typeof formSchema>;
 
 interface MemberFormProps {
   member?: Member;
-  families: Family[];
   churches: Church[];
 }
 
-export default function MemberForm({ member, families, churches }: MemberFormProps) {
+export default function MemberForm({ member, churches }: MemberFormProps) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const { toast } = useToast();
@@ -49,7 +49,7 @@ export default function MemberForm({ member, families, churches }: MemberFormPro
   const form = useForm<MemberFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: member
-      ? { ...member, joinDate: new Date(member.joinDate), birthDate: new Date(member.birthDate) }
+      ? { ...member, joinDate: new Date(member.joinDate), birthDate: new Date(member.birthDate), contactPersonName: member.contactPersonName ?? '', contactPersonEmail: member.contactPersonEmail ?? '' }
       : {
           name: '',
           email: '',
@@ -57,9 +57,10 @@ export default function MemberForm({ member, families, churches }: MemberFormPro
           address: '',
           joinDate: new Date(),
           birthDate: new Date(),
-          familyId: '',
           churchId: '',
           status: 'Nuevo Creyente',
+          contactPersonName: '',
+          contactPersonEmail: '',
         },
   });
 
@@ -71,8 +72,11 @@ export default function MemberForm({ member, families, churches }: MemberFormPro
     formData.append('address', data.address);
     formData.append('joinDate', data.joinDate.toISOString());
     formData.append('birthDate', data.birthDate.toISOString());
-    if (data.familyId) {
-      formData.append('familyId', data.familyId);
+    if (data.contactPersonName) {
+        formData.append('contactPersonName', data.contactPersonName);
+    }
+    if (data.contactPersonEmail) {
+        formData.append('contactPersonEmail', data.contactPersonEmail);
     }
     formData.append('churchId', data.churchId);
     formData.append('status', data.status);
@@ -162,6 +166,34 @@ export default function MemberForm({ member, families, churches }: MemberFormPro
                 )}
               />
             </div>
+             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <FormField
+                    control={form.control}
+                    name="contactPersonName"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Nombre de Persona de Contacto</FormLabel>
+                        <FormControl>
+                        <Input placeholder="Jane Doe" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="contactPersonEmail"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Email de Persona de Contacto</FormLabel>
+                        <FormControl>
+                        <Input placeholder="jane.doe@ejemplo.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+            </div>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               <FormField
                 control={form.control}
@@ -231,32 +263,6 @@ export default function MemberForm({ member, families, churches }: MemberFormPro
               />
             </div>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-               <FormField
-                control={form.control}
-                name="familyId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Grupo Familiar</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Asignar a una familia" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="none">Sin familia asignada</SelectItem>
-                        {families.map((family) => (
-                          <SelectItem key={family.id} value={family.id}>
-                            {family.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormDescription>Puedes crear nuevas familias en la página de Familias.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
               <FormField
                 control={form.control}
                 name="churchId"
@@ -282,8 +288,6 @@ export default function MemberForm({ member, families, churches }: MemberFormPro
                   </FormItem>
                 )}
               />
-            </div>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               <FormField
                 control={form.control}
                 name="status"

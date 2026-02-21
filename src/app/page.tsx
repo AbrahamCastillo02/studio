@@ -9,11 +9,11 @@ import { getDirectoryData } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import CreateChurchForm from '@/components/create-church-form';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
-import type { MemberWithDetails, Family, Church } from '@/lib/definitions';
+import type { MemberWithDetails, Church } from '@/lib/definitions';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function MembersPage() {
-  const [data, setData] = useState<{ members: MemberWithDetails[], families: Family[], churches: Church[] } | null>(null);
+  const [data, setData] = useState<{ members: MemberWithDetails[], churches: Church[] } | null>(null);
   const [selectedChurch, setSelectedChurch] = useState<Church | null>(null);
   const [showAddChurch, setShowAddChurch] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -82,7 +82,7 @@ export default function MembersPage() {
       )
   }
 
-  const { members, families, churches } = data;
+  const { members, churches } = data;
   const churchMembers = selectedChurch ? members.filter(m => m.churchId === selectedChurch.id) : [];
 
   return (
@@ -126,7 +126,7 @@ export default function MembersPage() {
       </div>
       
       {selectedChurch && !showAddChurch && (
-        <MemberTable members={churchMembers} families={families} />
+        <MemberTable members={churchMembers} />
       )}
 
       {showAddChurch && (

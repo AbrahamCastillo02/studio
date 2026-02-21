@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Users, Home, HeartHandshake } from 'lucide-react';
+import { Users, Home } from 'lucide-react';
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 
 const navItems = [
   { href: '/', label: 'Miembros', icon: Users },
-  { href: '/families', label: 'Familias', icon: HeartHandshake },
 ];
 
 export function DashboardNav() {
