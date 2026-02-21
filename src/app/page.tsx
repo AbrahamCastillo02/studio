@@ -95,20 +95,20 @@ export default function MembersPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">
-      <div className="flex items-center">
+      <div className="flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="font-headline text-3xl font-semibold tracking-tight">Miembros</h1>
           <p className="text-muted-foreground">Gestiona y conecta con tu congregación por iglesia.</p>
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row">
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline">
+                    <Button variant="outline" className="w-full justify-between sm:w-[200px]">
                         {selectedChurch ? selectedChurch.name : 'Selecciona la Iglesia'}
                         <ChevronDown className="ml-2 h-4 w-4" />
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-[200px]">
                     <DropdownMenuLabel>Iglesias</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {churches.map((church) => (
@@ -124,7 +124,7 @@ export default function MembersPage() {
                 </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button asChild>
+            <Button asChild className="w-full sm:w-auto">
                 <Link href="/members/new">
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Añadir Miembro

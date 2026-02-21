@@ -160,7 +160,7 @@ export default function FinancesPage() {
         <div className="flex items-center gap-2">
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="w-[280px] justify-between">
+                    <Button variant="outline" className="w-full justify-between md:w-[280px]">
                         {selectedChurch ? selectedChurch.name : 'Selecciona la Iglesia'}
                         <Wallet className="ml-2 h-4 w-4" />
                     </Button>
@@ -252,7 +252,7 @@ export default function FinancesPage() {
                                 <TableRow>
                                     <TableHead>Fecha</TableHead>
                                     <TableHead>Descripción</TableHead>
-                                    <TableHead>Categoría</TableHead>
+                                    <TableHead className="hidden sm:table-cell">Categoría</TableHead>
                                     <TableHead className="text-right">Monto</TableHead>
                                     <TableHead><span className="sr-only">Acciones</span></TableHead>
                                 </TableRow>
@@ -262,7 +262,7 @@ export default function FinancesPage() {
                                     <TableRow key={tx.id}>
                                         <TableCell>{format(parseISO(tx.date), 'dd MMM yyyy', {locale: es})}</TableCell>
                                         <TableCell className="font-medium">{tx.description}</TableCell>
-                                        <TableCell><Badge variant="outline">{tx.category}</Badge></TableCell>
+                                        <TableCell className="hidden sm:table-cell"><Badge variant="outline">{tx.category}</Badge></TableCell>
                                         <TableCell className={cn("text-right font-mono", tx.type === 'Ingreso' ? 'text-green-600' : 'text-red-600')}>
                                             {tx.type === 'Ingreso' ? '+' : '-'}{formatCurrency(tx.amount)}
                                         </TableCell>

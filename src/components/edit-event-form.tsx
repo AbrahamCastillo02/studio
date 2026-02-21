@@ -125,7 +125,7 @@ export default function EditEventForm({ event, onFinished }: EditEventFormProps)
             </FormItem>
           )}
         />
-        <div className="flex justify-end gap-2 pt-4">
+        <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
           <Button type="button" variant="outline" onClick={onFinished}>
             Cancelar
           </Button>

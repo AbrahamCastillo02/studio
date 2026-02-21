@@ -314,7 +314,7 @@ export default function MemberForm({ member, churches }: MemberFormProps) {
                 )}
               />
             </div>
-            <div className="flex justify-end gap-2 pt-4">
+            <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
               <Button type="button" variant="outline" onClick={() => router.back()}>
                 Cancelar
               </Button>
