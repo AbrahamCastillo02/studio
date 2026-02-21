@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { DashboardLayout } from '@/components/dashboard-layout';
 
 export const metadata: Metadata = {
-  title: 'Centro de Restauracion Mundial',
+  title: 'Centro de Restauración Puerta del Cielo',
   description: 'Un panel para gestionar los miembros del centro.',
 };
 

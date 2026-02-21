@@ -17,16 +17,29 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-3">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-8 w-8 text-primary">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
-                <path d="M2 12h20"/>
-                <path d="M12 7v10"/>
-                <path d="M8.5 12h7"/>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" className="h-10 w-10">
+                <circle cx="50" cy="50" r="48" fill="hsl(var(--primary))"/>
+                <g stroke="white" strokeWidth="2.5" fill="none">
+                    <circle cx="50" cy="50" r="35"/>
+                    <ellipse cx="50" cy="50" rx="18" ry="35" />
+                    <ellipse cx="50" cy="50" rx="32" ry="35" />
+                    <path d="M15 50 H 85"/>
+                    <path d="M25 35 H 75"/>
+                    <path d="M25 65 H 75"/>
+                </g>
+                <g transform="rotate(-10 50 50)">
+                    <path d="M45 25 L55 25 L55 60 L45 60 Z" fill="hsl(var(--primary))" />
+                    <path d="M35 40 L65 40 L65 50 L35 50 Z" fill="hsl(var(--primary))" />
+                    <path d="M45 55 L55 55 L50 65 Z" fill="hsl(var(--primary))" />
+                </g>
+                <g>
+                    <path d="M47,85 C 42,75 50,68 50,68 C 50,68 58,75 53,85 L50,82 Z" fill="hsl(var(--primary))"/>
+                    <path d="M49,76.5 C 49,76.5 50,80.5 51,76.5 Z" fill="white"/>
+                </g>
             </svg>
             <div className="flex flex-col">
-              <span className="font-headline text-lg font-semibold tracking-tight">Centro de Restauración</span>
-              <span className="font-headline text-lg -mt-1.5">Mundial</span>
+              <span className="font-headline text-base font-semibold tracking-tight">Centro de Restauración</span>
+              <span className="font-headline text-base -mt-1.5">Puerta del Cielo</span>
             </div>
           </div>
         </SidebarHeader>

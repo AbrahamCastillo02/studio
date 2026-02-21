@@ -57,7 +57,7 @@ export function WelcomeMessageGenerator({ open, onOpenChange, member }: WelcomeM
         const result = await generatePersonalizedWelcomeMessage({
           memberName: member.name,
           joinDate: format(new Date(member.joinDate), 'd MMMM, yyyy', { locale: es }),
-          churchName: 'Centro de Restauracion Mundial',
+          churchName: 'Centro de Restauracion Puerta del Cielo',
           templateStyle: data.templateStyle,
           customMessageElements: data.customMessageElements,
         });
