@@ -43,15 +43,16 @@ export default function AddTransactionForm({ church, onFinished }: AddTransactio
     resolver: zodResolver(formSchema),
     defaultValues: {
       description: '',
-      amount: undefined,
+      amount: '' as any,
       type: 'Ingreso',
     },
   });
 
   useEffect(() => {
+    // Set default values once the component has mounted on the client
     form.reset({
       description: '',
-      amount: undefined,
+      amount: '' as any,
       type: 'Ingreso',
       date: new Date(),
     });
